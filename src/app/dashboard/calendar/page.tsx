@@ -28,6 +28,7 @@ import {
   ArrowUpRight,
   CalendarDays,
   ExternalLink,
+  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,7 @@ import { Badge } from "@/components/ui/badge";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { formatTime } from "@/lib/utils";
 import { signIn } from "next-auth/react";
+import { DispatchModal } from "@/components/calendar/DispatchModal";
 
 const weekDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -291,6 +293,8 @@ export default function CalendarPage() {
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [needsGoogleAuth, setNeedsGoogleAuth] = useState(false);
+  const [dispatchModalEvent, setDispatchModalEvent] = useState<any | null>(null);
+  const [dispatchExistingMeeting, setDispatchExistingMeeting] = useState<any | null>(null);
 
   const loadMeetings = async () => {
     try {
@@ -347,27 +351,14 @@ export default function CalendarPage() {
     }
   };
 
-  const handleImportSingleGoogleEvent = async (evt: any) => {
-    setSyncingGoogle(true);
-    try {
-      const res = await fetch("/api/calendar/sync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ eventId: evt.id }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        await Promise.all([loadMeetings(), loadGoogleEvents()]);
-        setSyncMessage(data.message || `Scheduled Odally for "${evt.title}"!`);
-      } else {
-        setSyncMessage(data.error || "Could not schedule meeting.");
-      }
-    } catch (e: any) {
-      setSyncMessage(e?.message || "Failed to dispatch Odally to call.");
-    } finally {
-      setSyncingGoogle(false);
-      setTimeout(() => setSyncMessage(null), 5000);
-    }
+  const handleOpenDispatchModal = (evt: any) => {
+    const existing = meetings.find(
+      (m) =>
+        m.settings?.googleEventId === evt.id ||
+        (evt.meetUrl && m.meetUrl === evt.meetUrl && format(new Date(m.scheduledAt), "yyyy-MM-dd") === format(new Date(evt.scheduledAt), "yyyy-MM-dd"))
+    );
+    setDispatchModalEvent(evt);
+    setDispatchExistingMeeting(existing || null);
   };
 
   const upcoming = meetings
@@ -656,16 +647,27 @@ export default function CalendarPage() {
                             {format(new Date(evt.scheduledAt), "MMM d")} · {formatTime(evt.scheduledAt)}
                           </p>
                           {isDispatched ? (
-                            <div className="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200/60 mt-1">
-                              ✓ Odally Dispatched
+                            <div className="flex items-center gap-1.5 mt-1">
+                              <div className="flex-1 flex items-center justify-center gap-1 py-1 px-2.5 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200/60">
+                                ✓ Dispatched
+                              </div>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleOpenDispatchModal(evt)}
+                                className="h-7 text-[10px] font-medium border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg px-2"
+                              >
+                                Edit Material
+                              </Button>
                             </div>
                           ) : (
                             <Button
                               size="sm"
                               disabled={syncingGoogle}
-                              onClick={() => handleImportSingleGoogleEvent(evt)}
-                              className="h-7 text-[11px] font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-lg w-full mt-1"
+                              onClick={() => handleOpenDispatchModal(evt)}
+                              className="h-7 text-[11px] font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-lg w-full mt-1 flex items-center justify-center gap-1.5 shadow-2xs"
                             >
+                              <Sparkles className="h-3 w-3" />
                               Dispatch Odally to this Call
                             </Button>
                           )}
@@ -708,6 +710,22 @@ export default function CalendarPage() {
             </div>
           </div>
         )}
+
+        {/* Modal to configure materials & dispatch Odally */}
+        <DispatchModal
+          isOpen={!!dispatchModalEvent}
+          event={dispatchModalEvent}
+          existingMeeting={dispatchExistingMeeting}
+          onClose={() => {
+            setDispatchModalEvent(null);
+            setDispatchExistingMeeting(null);
+          }}
+          onSuccess={async (msg) => {
+            setSyncMessage(msg);
+            await Promise.all([loadMeetings(), loadGoogleEvents()]);
+            setTimeout(() => setSyncMessage(null), 6000);
+          }}
+        />
       </div>
     </DashboardShell>
   );

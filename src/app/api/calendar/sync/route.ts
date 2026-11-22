@@ -29,7 +29,18 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json().catch(() => ({}));
-    const { eventId, customTitle, talkingPoints, introMessage, keywordAlerts } = body;
+    const {
+      eventId,
+      customTitle,
+      materialType,
+      videoId,
+      documentUrl,
+      documentName,
+      talkingPoints,
+      introMessage,
+      keywordAlerts,
+      settings: customSettings = {},
+    } = body;
 
     if (!eventId) {
       return NextResponse.json(
@@ -49,6 +60,10 @@ export async function POST(request: Request) {
       );
     }
 
+    const defaultIntro = `Hi everyone! I'm Odally attending on behalf of ${
+      user.name || "the presenter"
+    }. I'll be presenting their material and taking notes today.`;
+
     // Check if already imported
     const existing = await prisma.scheduledMeeting.findFirst({
       where: {
@@ -59,17 +74,34 @@ export async function POST(request: Request) {
     });
 
     if (existing) {
+      // Update existing meeting with user-selected materials
+      const updated = await prisma.scheduledMeeting.update({
+        where: { id: existing.id },
+        data: {
+          title: customTitle || existing.title,
+          materialType: materialType || existing.materialType || "document",
+          videoId: materialType === "video" ? videoId || null : null,
+          documentUrl: materialType === "document" ? documentUrl || null : null,
+          documentName: materialType === "document" ? documentName || null : null,
+          talkingPoints: talkingPoints !== undefined ? talkingPoints : existing.talkingPoints,
+          introMessage: introMessage !== undefined ? introMessage : existing.introMessage || defaultIntro,
+          keywordAlerts: keywordAlerts !== undefined ? keywordAlerts : existing.keywordAlerts || user.name || null,
+          settings: {
+            ...(typeof existing.settings === "object" ? existing.settings : {}),
+            ...customSettings,
+            googleEventId: targetEvent.id,
+            attendees: targetEvent.attendees,
+          },
+        },
+      });
+
       return NextResponse.json({
         success: true,
         alreadyImported: true,
-        meeting: existing,
-        message: `Odally is already scheduled for "${existing.title}".`,
+        meeting: updated,
+        message: `Updated materials & scheduled Odally for "${updated.title}"!`,
       });
     }
-
-    const defaultIntro = `Hi everyone! I'm Odally attending on behalf of ${
-      user.name || "the presenter"
-    }. I'll be presenting their material and taking notes today.`;
 
     const newMeeting = await prisma.scheduledMeeting.create({
       data: {
@@ -78,11 +110,18 @@ export async function POST(request: Request) {
         meetUrl: targetEvent.meetUrl,
         scheduledAt: new Date(targetEvent.scheduledAt),
         timezone: user.timezone || "UTC",
-        materialType: "notes",
+        materialType: materialType || "document",
+        videoId: materialType === "video" ? videoId || null : null,
+        documentUrl: materialType === "document" ? documentUrl || null : null,
+        documentName: materialType === "document" ? documentName || null : null,
         talkingPoints: talkingPoints || targetEvent.description || null,
         introMessage: introMessage || defaultIntro,
         keywordAlerts: keywordAlerts || user.name || null,
-        settings: { googleEventId: targetEvent.id, attendees: targetEvent.attendees },
+        settings: {
+          googleEventId: targetEvent.id,
+          attendees: targetEvent.attendees,
+          ...customSettings,
+        },
         status: "scheduled",
       },
     });
