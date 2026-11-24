@@ -98,20 +98,31 @@ export default function PolicyPage() {
               </ul>
             </section>
 
-            {/* Google API Limited Use Disclosure - Crucial for Verification */}
-            <section className="space-y-3 p-5 rounded-xl bg-sky-50/70 border border-sky-200">
+            {/* Google API Limited Use & Workspace AI/ML Training Disclosure - Crucial for Verification */}
+            <section className="space-y-4 p-6 rounded-2xl bg-sky-50/80 border border-sky-200 shadow-2xs">
               <h2 className="text-lg font-bold text-sky-950 flex items-center gap-2">
                 <Shield className="h-5 w-5 text-sky-600" />
-                4. Google API Services User Data Policy (Limited Use Disclosure)
+                4. Google API Services User Data Policy & Workspace AI/ML Policy
               </h2>
               <p className="text-sky-900 text-sm leading-relaxed">
                 <strong>Odally's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer" className="underline font-semibold text-sky-800">Google API Services User Data Policy</a>, including the Limited Use requirements.</strong>
               </p>
-              <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-sky-800">
+
+              <div className="space-y-2 pt-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-sky-900">
+                  Google Workspace APIs & AI/ML Model Training Policy
+                </h3>
+                <p className="text-xs sm:text-sm text-sky-950 font-semibold bg-white/80 p-3 rounded-xl border border-sky-200/60 leading-relaxed">
+                  Odally does NOT retain, transfer, or use user data obtained through Google Workspace APIs (including the Google Calendar API) to develop, improve, or train generalized, non-personalized, or foundation artificial intelligence (AI) and/or machine learning (ML) models.
+                </p>
+              </div>
+
+              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-sky-800">
                 <li>We do <strong>NOT</strong> sell Google user data to third parties, data brokers, or advertising networks.</li>
-                <li>We do <strong>NOT</strong> use Google user data for advertising or marketing profiling.</li>
-                <li>We do <strong>NOT</strong> use or transfer Google user data to train generalized AI/ML models without your explicit consent.</li>
-                <li>Humans do not read your Google Calendar data unless you explicitly request support, or required for security investigations.</li>
+                <li>We do <strong>NOT</strong> use Google user data for advertising, marketing profiling, or retargeting.</li>
+                <li>We do <strong>NOT</strong> use data received from Google Workspace APIs to develop, improve, or train any generalized AI/ML models.</li>
+                <li>Google Calendar data is accessed solely to discover scheduled Google Meet sessions and allow users to dispatch their AI meeting surrogate on demand.</li>
+                <li>Humans do not read your Google Calendar data unless you explicitly request customer support, or when required by applicable law or security investigations.</li>
               </ul>
             </section>
 
@@ -131,6 +142,14 @@ export default function PolicyPage() {
               <p>
                 We retain your account data and meeting summaries only as long as your account remains active.
               </p>
+
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-1">
+                <p className="font-semibold text-slate-900">Google Workspace (Calendar) Data Retention Policy:</p>
+                <p>
+                  Google Calendar event details (such as event titles, meeting links, and scheduled times) are accessed in real time to display your schedule in your dashboard and trigger bot dispatch upon your command. We do NOT retain Google Workspace data for secondary purposes, nor do we store Google Calendar event data after meeting completion for AI training.
+                </p>
+              </div>
+
               <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
                 <li>You can delete any individual meeting, document, or video presentation at any time directly in your dashboard.</li>
                 <li>You can request complete deletion of your account and all associated data by emailing <a href="mailto:privacy@odally.com" className="text-sky-600 underline">privacy@odally.com</a>. Upon request, all stored data will be permanently wiped within 30 days.</li>

@@ -84,6 +84,9 @@ export default function TermsPage() {
               <p>
                 We do not alter, delete, or create calendar events without your explicit request. You may revoke access at any time through your Google Account Security Settings.
               </p>
+              <p className="text-xs sm:text-sm font-semibold text-slate-900 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                In strict adherence to the Google Workspace API Policy, data obtained from Google Workspace APIs (including Google Calendar) is NOT retained, transferred, or used to develop, improve, or train generalized or foundation AI and/or ML models.
+              </p>
             </section>
 
             <section className="space-y-3">
