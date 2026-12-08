@@ -40,7 +40,7 @@ export default function PolicyPage() {
               Privacy Policy
             </h1>
             <p className="text-sm text-slate-500 mt-2">
-              Last updated: November 20, 2026 · Effective Date: November 20, 2026
+              Last updated: December 8, 2026 · Effective Date: December 8, 2026
             </p>
           </div>
 
@@ -129,11 +129,11 @@ export default function PolicyPage() {
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-slate-900">5. Data Sharing & Third-Party Processors</h2>
               <p>
-                We do not sell, rent, or trade your personal information. We only share data with trusted infrastructure providers required to operate Odally:
+                We do not sell, rent, or trade your personal information, and we <strong>never</strong> share or transmit Google Workspace / Google Calendar API data with any third-party AI model or inference provider. We only use trusted infrastructure required to operate Odally:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
                 <li><strong>Cloud Storage & Database Providers:</strong> Encrypted hosting of databases and media assets (AWS, Neon, Cloudflare).</li>
-                <li><strong>AI Processing:</strong> Encrypted API calls to LLM inference providers (DeepSeek) to summarize meeting transcripts and generate action items. Data sent is transient and strictly governed by developer privacy agreements.</li>
+                <li><strong>AI Processing (DeepSeek Developer API — Strictly Isolated from Google Workspace Data):</strong> Encrypted API calls to DeepSeek (<code>deepseek-chat</code> via the Commercial Developer API Tier) solely to process user-uploaded briefing materials, live in-meeting spoken captions, and chat questions during sessions. <strong>Complete Data Isolation:</strong> Zero data obtained from <code>https://www.googleapis.com/auth/calendar.readonly</code> (including event titles, scheduled times, descriptions, attendees, or Google Meet links) is ever sent to or processed by DeepSeek.</li>
               </ul>
             </section>
 

@@ -1,9 +1,11 @@
 /**
  * DeepSeek AI Service Client
- * Uses deepseek-chat (DeepSeek-V3) for:
- * 1. Post-meeting AI Executive Summary & Action Items
- * 2. Professional Follow-Up Email Generation
- * 3. Real-time Q&A answers based on briefing materials & talking points
+ * Uses deepseek-chat (DeepSeek-V3) strictly for non-Google-Workspace data:
+ * 1. Post-meeting AI Executive Summary & Action Items (from live meeting captions & user materials)
+ * 2. Professional Follow-Up Email Generation (from summary bullets & attendee questions)
+ *
+ * Google Calendar API data (event titles, times, descriptions, attendees, meeting links)
+ * is NEVER sent to DeepSeek.
  */
 
 const DEEPSEEK_API_URL = "https://api.deepseek.com/chat/completions";
@@ -47,10 +49,11 @@ export async function callDeepSeek(
 }
 
 /**
- * Generate post-meeting executive summary & action items using DeepSeek
+ * Generate post-meeting executive summary & action items using DeepSeek.
+ * Strictly isolated from Google Calendar metadata: receives only user-supplied
+ * briefing materials and in-call spoken captions/questions.
  */
 export async function generateMeetingSummaryWithAI(params: {
-  title: string;
   userName: string;
   talkingPoints?: string | null;
   documentName?: string | null;
@@ -59,7 +62,6 @@ export async function generateMeetingSummaryWithAI(params: {
   attendeeQuestions?: any[];
 }): Promise<{ bullets: string[]; actionItems: string[]; attendees?: string[] }> {
   const {
-    title,
     userName,
     talkingPoints,
     documentName,
@@ -68,7 +70,7 @@ export async function generateMeetingSummaryWithAI(params: {
     attendeeQuestions = [],
   } = params;
 
-  // Extract known attendees & speakers from detected mentions and questions
+  // Extract known attendees & speakers from in-meeting detected mentions and questions
   const knownParticipants = new Set<string>();
   if (Array.isArray(detectedMentions)) {
     for (const m of detectedMentions) {
@@ -96,20 +98,19 @@ export async function generateMeetingSummaryWithAI(params: {
     }
   }
 
-  const prompt = `You are Odally, an AI meeting surrogate agent that attended the Google Meet session "${title}" on behalf of ${userName}.
+  const prompt = `You are Odally, an AI meeting surrogate agent that attended a live meeting session on behalf of ${userName}.
 
-Meeting Context:
+Session Context (User Materials & Live Captions Only):
 - Presenter/User: ${userName}
-- Meeting Title: ${title}
 - Fed Talking Points/Briefing: ${talkingPoints || "None specified"}
 - Attached Document: ${documentName || "None"}
 - Keywords Watched: ${keywordAlerts || "None"}
-- Known Participants/Speakers Identified: ${JSON.stringify(Array.from(knownParticipants))}
+- Known Participants/Speakers Identified in Call: ${JSON.stringify(Array.from(knownParticipants))}
 - Mentions detected during call: ${JSON.stringify(detectedMentions)}
 - Questions asked by attendees: ${JSON.stringify(attendeeQuestions)}
 
 Instructions for the executive recap:
-1. List all people/attendees who attended, spoke, or raised questions in the "attendees" array. Include names from the context above.
+1. List all people/attendees who spoke or raised questions during the call in the "attendees" array.
 2. In "bullets", provide 3 to 4 concise, high-impact bullet points. CRITICAL: Explicitly mention the names of people who asked questions, spoke, or contributed (e.g. "Sarah Chen raised questions regarding...", "David Miller inquired about...").
 3. In "actionItems", provide 2 to 3 concrete next steps for ${userName} or the attendees, explicitly assigning actions to individuals whenever applicable.
 
@@ -132,7 +133,6 @@ Return ONLY a valid JSON object with exactly these keys (no markdown formatting,
       { role: "user", content: prompt },
     ]);
 
-    // Parse JSON safely (stripping any accidental markdown code fences)
     const cleaned = raw.replace(/^```json/i, "").replace(/^```/, "").replace(/```$/, "").trim();
     const parsed = JSON.parse(cleaned);
 
@@ -143,7 +143,7 @@ Return ONLY a valid JSON object with exactly these keys (no markdown formatting,
     return {
       attendees: extractedAttendees,
       bullets: Array.isArray(parsed.bullets) && parsed.bullets.length > 0 ? parsed.bullets : [
-        `Odally attended "${title}" on behalf of ${userName}.`,
+        `Odally attended the session on behalf of ${userName}.`,
         talkingPoints ? `Presented: ${talkingPoints.slice(0, 100)}...` : `Represented ${userName} during discussion.`,
         `Meeting completed and recorded.`,
       ],
@@ -157,7 +157,7 @@ Return ONLY a valid JSON object with exactly these keys (no markdown formatting,
     return {
       attendees: Array.from(knownParticipants),
       bullets: [
-        `The Odally agent attended "${title}" on behalf of ${userName}.`,
+        `The Odally agent attended the session on behalf of ${userName}.`,
         talkingPoints ? `Highlighted core briefing points: "${talkingPoints.slice(0, 120)}..."` : `Monitored discussion items and attendee interaction.`,
         `All presentation topics covered; follow-up items noted for review.`,
       ],
@@ -170,18 +170,18 @@ Return ONLY a valid JSON object with exactly these keys (no markdown formatting,
 }
 
 /**
- * Generate 1-click follow-up email draft using DeepSeek
+ * Generate 1-click follow-up email draft using DeepSeek.
+ * Strictly isolated from Google Calendar metadata.
  */
 export async function generateFollowUpEmailWithAI(params: {
-  title: string;
   userName: string;
   summaryBullets: string[];
   actionItems: string[];
   attendeeQuestions?: any[];
 }): Promise<string> {
-  const { title, userName, summaryBullets, actionItems, attendeeQuestions = [] } = params;
+  const { userName, summaryBullets, actionItems, attendeeQuestions = [] } = params;
 
-  const prompt = `Write a polite, professional follow-up email from ${userName} to attendees of the meeting "${title}".
+  const prompt = `Write a polite, professional follow-up email from ${userName} to participants of their recent meeting.
 Context:
 - Summary points:
 ${summaryBullets.map((b) => `  * ${b}`).join("\n")}
@@ -209,6 +209,6 @@ ${userName}`;
     ]);
   } catch (err) {
     console.warn("[DeepSeek] Email generation failed, using fallback:", err);
-    return `Subject: Follow-up & Next Steps: ${title}\n\nHi everyone,\n\nThank you for joining our session on "${title}". My AI agent Odally attended on my behalf to present the update and take notes.\n\nKey takeaways:\n${summaryBullets.map((b) => `• ${b}`).join("\n")}\n\nNext steps:\n${actionItems.map((a) => `• ${a}`).join("\n")}\n\nPlease let me know if you have any questions!\n\nBest regards,\n${userName}`;
+    return `Subject: Follow-up & Next Steps\n\nHi everyone,\n\nThank you for joining our session. My AI agent Odally attended on my behalf to present the update and take notes.\n\nKey takeaways:\n${summaryBullets.map((b) => `• ${b}`).join("\n")}\n\nNext steps:\n${actionItems.map((a) => `• ${a}`).join("\n")}\n\nPlease let me know if you have any questions!\n\nBest regards,\n${userName}`;
   }
 }

@@ -40,7 +40,7 @@ export default function TermsPage() {
               Terms of Service
             </h1>
             <p className="text-sm text-slate-500 mt-2">
-              Last updated: November 20, 2026 · Effective Date: November 20, 2026
+              Last updated: December 8, 2026 · Effective Date: December 8, 2026
             </p>
           </div>
 
@@ -102,7 +102,7 @@ export default function TermsPage() {
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-slate-900">6. AI Processing & Third-Party APIs</h2>
               <p>
-                Odally utilizes advanced artificial intelligence language models (including DeepSeek) to analyze meeting transcripts, attendee questions, and briefing materials. While we strive for extreme accuracy:
+                Odally utilizes DeepSeek (<code>deepseek-chat</code> via the Commercial Developer API) solely to analyze live meeting transcripts, attendee questions, and user-uploaded briefing materials. Zero Google Workspace / Google Calendar API data is ever sent to DeepSeek. While we strive for extreme accuracy:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
                 <li>AI-generated summaries, action items, and follow-up emails are provided for informational and productivity purposes and should be reviewed by you before sending.</li>

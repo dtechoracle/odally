@@ -114,7 +114,7 @@ export async function POST(request: Request) {
         videoId: materialType === "video" ? videoId || null : null,
         documentUrl: materialType === "document" ? documentUrl || null : null,
         documentName: materialType === "document" ? documentName || null : null,
-        talkingPoints: talkingPoints || targetEvent.description || null,
+        talkingPoints: talkingPoints || null,
         introMessage: introMessage || defaultIntro,
         keywordAlerts: keywordAlerts || user.name || null,
         settings: {

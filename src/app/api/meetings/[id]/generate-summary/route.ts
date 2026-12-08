@@ -45,8 +45,6 @@ export async function POST(
       userName = user.name || "the presenter";
     }
 
-    const title = meeting.title || "Meeting";
-
     // Parse existing recorded mentions or questions
     let existingMentions: any[] = [];
     if (meeting.mentions) {
@@ -57,9 +55,9 @@ export async function POST(
       try { existingQuestions = JSON.parse(meeting.attendeeQuestions); } catch {}
     }
 
-    // Call DeepSeek AI to generate executive summary & action items
+    // Call DeepSeek AI solely with user briefing materials and in-call captions/questions
+    // (Google Calendar metadata such as event title, times, attendees, and links are never sent)
     const aiSummary = await generateMeetingSummaryWithAI({
-      title,
       userName,
       talkingPoints: meeting.talkingPoints,
       documentName: meeting.documentName,
@@ -70,9 +68,8 @@ export async function POST(
 
     const summary = JSON.stringify(aiSummary);
 
-    // Call DeepSeek AI to generate follow-up email draft
+    // Call DeepSeek AI to generate follow-up email draft (isolated from Google Calendar metadata)
     const followUpDraft = await generateFollowUpEmailWithAI({
-      title,
       userName,
       summaryBullets: aiSummary.bullets,
       actionItems: aiSummary.actionItems,
