@@ -3,7 +3,8 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, Bell, CalendarDays, ChevronDown, LayoutDashboard, Menu, Settings2, Users, Video, X } from "lucide-react";
+import { signOut } from "next-auth/react";
+import { Activity, Bell, CalendarDays, ChevronDown, LayoutDashboard, LogOut, Menu, Settings2, Users, Video, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SessionContext } from "@/components/layout/SessionProvider";
 import { getNotifications } from "@/lib/db";
@@ -37,6 +38,15 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    setProfileOpen(false);
+    setMobileMenuOpen(false);
+    await signOut({ callbackUrl: "/login" });
+  };
   const pageTitle = navItems.find((item) => item.href === pathname || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`)))?.label
     ?? (pathname.includes("/schedule") ? "Schedule meeting" : pathname.includes("/meetings/") ? "Meeting details" : "Workspace");
 
@@ -64,6 +74,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
       </div>
       <div className="app-sidebar__bottom">
         <Link href="/dashboard/settings" aria-current={pathname.startsWith("/dashboard/settings") ? "page" : undefined} className={cn("app-sidebar__link", pathname.startsWith("/dashboard/settings") && "is-active")} title="Settings"><Settings2 aria-hidden="true" /><span>Settings</span></Link>
+        <button type="button" onClick={handleSignOut} disabled={signingOut} className="app-sidebar__link app-sidebar__logout" title="Log out"><LogOut aria-hidden="true" /><span>{signingOut ? "Logging out..." : "Log out"}</span></button>
       </div>
     </>
   );
@@ -83,7 +94,17 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
             </div>
             <div className="app-popover-wrap">
               <button type="button" className="app-profile-button" aria-expanded={profileOpen} onClick={() => { setProfileOpen((open) => !open); setNotificationsOpen(false); }}><span className="app-avatar" aria-hidden="true">{user?.name?.trim().charAt(0).toUpperCase() || "M"}</span><span className="app-profile-name">{user?.name || "Account"}</span><ChevronDown aria-hidden="true" /></button>
-              {profileOpen && <div className="app-popover app-profile-popover"><div className="app-popover__identity"><strong>{user?.name || "Account"}</strong><span>{user?.email || ""}</span></div><Link href="/dashboard/settings" className="app-popover__link" onClick={() => setProfileOpen(false)}>Account settings</Link><Link href="/dashboard/videos" className="app-popover__link" onClick={() => setProfileOpen(false)}>Presentations</Link></div>}
+              {profileOpen && (
+                <div className="app-popover app-profile-popover">
+                  <div className="app-popover__identity"><strong>{user?.name || "Account"}</strong><span>{user?.email || ""}</span></div>
+                  <Link href="/dashboard/settings" className="app-popover__link" onClick={() => setProfileOpen(false)}>Account settings</Link>
+                  <Link href="/dashboard/videos" className="app-popover__link" onClick={() => setProfileOpen(false)}>Presentations</Link>
+                  <button type="button" className="app-popover__link app-popover__logout" disabled={signingOut} onClick={handleSignOut}>
+                    <LogOut aria-hidden="true" />
+                    <span>{signingOut ? "Logging out..." : "Log out"}</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>

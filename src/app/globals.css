@@ -97,12 +97,14 @@ body {
 .app-brand span { display: none; }
 .app-sidebar__label { padding: 0 13px; margin-bottom: 10px; color: #a1a1a1; font-size: 10px; font-weight: 600; letter-spacing: .12em; }
 .app-sidebar__links { display: grid; gap: 4px; }
-.app-sidebar__link { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 13px; border-radius: 7px; color: #666; font-size: 13px; font-weight: 500; text-decoration: none; transition: color .18s ease, background .18s ease; }
+.app-sidebar__link { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 13px; border: 0; border-radius: 7px; background: transparent; color: #666; font-size: 13px; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; transition: color .18s ease, background .18s ease; }
 .app-sidebar__link svg { width: 16px; height: 16px; flex: none; stroke-width: 1.7; }
 .app-sidebar__link:hover { background: #f7f7f7; color: #000; }
 .app-sidebar__link.is-active { background: #f7f7f7; color: #000; font-weight: 600; }
 .app-sidebar__link.is-active::before { position: absolute; top: 9px; bottom: 9px; left: -15px; width: 2px; border-radius: 2px; background: var(--app-accent); content: ""; }
-.app-sidebar__bottom { margin-top: auto; padding-top: 13px; border-top: 1px solid var(--app-border); }
+.app-sidebar__bottom { display: grid; gap: 4px; margin-top: auto; padding-top: 13px; border-top: 1px solid var(--app-border); }
+.app-sidebar__logout:hover { background: #fef2f2; color: #dc2626; }
+.app-sidebar__logout:disabled { opacity: .6; cursor: not-allowed; }
 .app-main { min-width: 0; min-height: 100dvh; margin-left: var(--app-sidebar-width); }
 .app-topbar { position: sticky; top: 0; z-index: 25; display: flex; align-items: center; height: var(--app-topbar-height); padding: 0 34px; border-bottom: 1px solid var(--app-border); background: rgba(255,255,255,.96); backdrop-filter: blur(12px); }
 .app-topbar__context { color: #777; font-size: 13px; font-weight: 500; }
@@ -125,6 +127,10 @@ body {
 .app-popover__identity span { color: #888; font-size: 11px; }
 .app-popover__link { display: block; padding: 10px 8px; border-radius: 6px; color: #333; font-size: 12px; text-decoration: none; }
 .app-popover__link:hover { background: #f6f6f6; color: #000; }
+.app-popover__logout { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 4px; padding-top: 10px; border: 0; border-top: 1px solid #eee; border-radius: 0 0 6px 6px; background: transparent; color: #b91c1c; font-weight: 500; text-align: left; cursor: pointer; }
+.app-popover__logout svg { width: 14px; height: 14px; flex: none; }
+.app-popover__logout:hover { background: #fef2f2; color: #dc2626; }
+.app-popover__logout:disabled { opacity: .6; cursor: not-allowed; }
 .app-content { width: min(100%, 1260px); padding: 38px clamp(24px, 4vw, 64px) 64px; margin: 0 auto; }
 .app-content h1 { font-size: clamp(28px, 2.3vw, 36px); font-weight: 650; letter-spacing: -.045em; line-height: 1.12; }
 .app-content h2 { letter-spacing: -.035em; }
@@ -262,7 +268,7 @@ body {
   .app-brand span, .app-sidebar__label, .app-sidebar__link span { display: none; }
   .app-sidebar__link { justify-content: center; width: 48px; padding: 0; }
   .app-sidebar__link.is-active::before { left: -10px; }
-  .app-sidebar__bottom { width: 100%; }
+  .app-sidebar__bottom { width: 100%; justify-items: center; }
   .app-content { padding-inline: clamp(22px, 4vw, 44px); }
 }
 @media (max-width: 767px) {
@@ -283,7 +289,7 @@ body {
   .app-mobile-drawer.is-open { transform: translateX(0); }
   .app-mobile-drawer .app-sidebar__label, .app-mobile-drawer .app-sidebar__link span { display: block; }
   .app-mobile-drawer .app-sidebar__links { display: grid; }
-  .app-mobile-drawer .app-sidebar__bottom { display: block; width: auto; }
+  .app-mobile-drawer .app-sidebar__bottom { display: grid; width: auto; }
   .app-mobile-drawer .app-sidebar__link { justify-content: flex-start; width: auto; padding: 0 13px; }
   .app-mobile-drawer .app-sidebar__link.is-active::before { left: -16px; }
   .app-drawer-backdrop { position: fixed; inset: 58px 0 0; z-index: 40; display: block; border: 0; background: rgba(0,0,0,.18); }

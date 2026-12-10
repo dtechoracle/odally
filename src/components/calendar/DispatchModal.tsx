@@ -98,7 +98,7 @@ export function DispatchModal({
         setMaterialType("document");
         setUploadedDoc(null);
         setSelectedVideo("");
-        setTalkingPoints(event?.description || "");
+        setTalkingPoints("");
         setError(null);
       }
     }
