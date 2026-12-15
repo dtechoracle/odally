@@ -13,9 +13,17 @@ import { type ScheduledMeeting, type Video, type DashboardStats } from "@/types"
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { SessionContext } from "@/components/layout/SessionProvider";
 
+function getTimeGreeting(date = new Date()): string {
+  const hour = date.getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 export function DashboardClient() {
   const router = useRouter();
   const { user } = useContext(SessionContext);
+  const [greeting, setGreeting] = useState("Welcome back");
   const [stats, setStats] = useState<DashboardStats>({ upcoming: 0, today: 0, completed: 0, failed: 0 });
   const [meetings, setMeetings] = useState<ScheduledMeeting[]>([]);
   const [videos, setVideos] = useState<Video[]>([]);
@@ -56,6 +64,13 @@ export function DashboardClient() {
   }, []);
 
   useEffect(() => {
+    const updateGreeting = () => setGreeting(getTimeGreeting());
+    updateGreeting();
+    const timer = setInterval(updateGreeting, 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
     loadData();
   }, [loadData]);
 
@@ -73,7 +88,7 @@ export function DashboardClient() {
         <div className="page-heading">
           <div>
             <div className="page-eyebrow">OVERVIEW</div>
-            <h1>Good morning, {user?.name?.split(" ")[0] || "there"}</h1>
+            <h1>{greeting}, {user?.name?.split(" ")[0] || "there"}</h1>
             <p>Here&apos;s what&apos;s happening with your meetings.</p>
           </div>
           <div className="page-heading__actions">
