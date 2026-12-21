@@ -1,450 +1,430 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LandingSections } from "./LandingSections";
 import { OdallyLogo } from "@/components/brand/OdallyLogo";
+import { ParticleStory } from "@/components/landing/ParticleStory";
+import { ScrollReveals } from "@/components/landing/ScrollReveals";
+import { SmoothScroll } from "@/components/landing/SmoothScroll";
+import { gsap, MOTION_OK, SplitText, useGSAP } from "@/lib/gsap";
+import { Check, Mic, MonitorUp, PhoneOff, Play, Sparkles, Video as VideoIcon } from "lucide-react";
 
 const VIDEO_URL =
   "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260826_125119_4963ddd4-c287-4044-b014-b68943cdd8bd.mp4";
 const POSTER_URL =
   "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260826_125039_45a71f04-36dd-4620-99d8-7526316d439e.png";
 
-const pageStyles = `
-@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@100..900&display=block");
+const NAV_LINKS = [
+  { label: "Product", href: "#product" },
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Pricing", href: "#pricing" },
+  { label: "FAQ", href: "#faq" },
+];
 
-:root {
-  --font-sans: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-  --fs-display: 55.7px;
-  --fs-title: calc(var(--dp) * 20);
-  --fs-heading: calc(var(--dp) * 17);
-  --fs-body: 16.1px;
-  --fs-eyebrow: calc(var(--dp) * 15.8);
-  --fs-ui: 15px;
-  --fs-meta: calc(var(--dp) * 14.3);
-  --fs-item: calc(var(--dp) * 12.9);
-  --fs-caption: calc(var(--dp) * 12.2);
-  --fs-tab: calc(var(--dp) * 12.1);
-  --fs-sup: 11.4px;
-  --fs-wordmark: 17.1px;
-  --fw-light: 388;
-  --fw-regular: 470;
-  --fw-medium: 500;
-  --fw-semibold: 511;
-  --fw-bold: 577;
-  --fw-black: 783;
-  --tr-display: -0.0572em;
-  --tr-title: -0.0570em;
-  --tr-heading: -0.0200em;
-  --tr-body: -0.0475em;
-  --tr-eyebrow: -0.0293em;
-  --tr-ui: -0.0080em;
-  --tr-cta: -0.0200em;
-  --tr-meta: -0.0447em;
-  --tr-item: -0.0287em;
-  --tr-caption: -0.0295em;
-  --tr-tab: -0.0398em;
-  --tr-wordmark: -0.0075em;
-  --lh-display: 61px;
-  --lh-body: 20px;
-  --lh-flat: 1;
-  --lh-display-ratio: 1.1;
-  --lh-body-ratio: 1.45;
+const pageStyles = `
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@100..900&display=swap");
+
+.odally-home {
   --c-ink: #000000;
   --c-ink-soft: #2e2e2e;
   --c-muted: #b8b8b8;
-  --c-on-dark: #ffffff;
-  --c-on-light: #000000;
-  --c-surface-nav: #000000;
-  --c-surface-card: #f2f2f2;
-  --c-surface-panel: #ffffff;
-  --c-border-row: #ededed;
+  --c-border: #ededed;
   --c-accent: #38c6ec;
-  --u: 548px;
-  --dp: calc(var(--u) / 548);
-  --ease-reveal: cubic-bezier(.22, 1, .36, 1);
-  --ease-settle: cubic-bezier(.16, 1, .30, 1);
-  --dur-nav: .62s;
-  --dur-navitem: .5s;
-  --dur-head: .92s;
-  --dur-copy: .62s;
-  --dur-cta: .58s;
-  --dur-panel: .94s;
-  --dsk-card-s: 1;
-  --dsk-band-dy: 0px;
-  --dsk-hero-dy: 0px;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: #fff; overflow-x: hidden; }
-body {
-  font-family: var(--font-sans);
+  --c-accent-deep: #159fc5;
+  font-family: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: geometricPrecision;
+  background: #ffffff;
+  color: var(--c-ink);
 }
-#viewport { position: relative; width: 100%; height: 100vh; overflow: hidden; background: #fff; }
-#stage {
-  position: absolute; top: 0; left: 0; width: 1290px; height: 860px;
-  transform-origin: 0 0; background: #fff;
-}
-.t-display { font-size: var(--fs-display); font-weight: var(--fw-regular); letter-spacing: var(--tr-display); line-height: var(--lh-display); color: var(--c-ink); }
-.t-body { font-size: var(--fs-body); font-weight: var(--fw-regular); letter-spacing: var(--tr-body); line-height: var(--lh-body); color: var(--c-ink); }
-.t-title { font-size: var(--fs-title); font-weight: var(--fw-light); letter-spacing: var(--tr-title); line-height: var(--lh-flat); color: var(--c-ink); }
-.t-heading { font-size: var(--fs-heading); font-weight: var(--fw-semibold); letter-spacing: var(--tr-heading); line-height: var(--lh-flat); color: var(--c-ink); }
-.t-eyebrow { font-size: var(--fs-eyebrow); font-weight: var(--fw-light); letter-spacing: var(--tr-eyebrow); line-height: var(--lh-flat); color: var(--c-ink); }
-.t-meta { font-size: var(--fs-meta); font-weight: var(--fw-light); letter-spacing: var(--tr-meta); line-height: var(--lh-flat); color: var(--c-muted); }
-.t-item { font-size: var(--fs-item); font-weight: var(--fw-medium); letter-spacing: var(--tr-item); line-height: var(--lh-flat); color: var(--c-ink); }
-.t-caption { font-size: var(--fs-caption); font-weight: var(--fw-light); letter-spacing: var(--tr-caption); line-height: var(--lh-flat); color: var(--c-muted); }
-.navmenu__link { font-size: var(--fs-ui); font-weight: var(--fw-medium); letter-spacing: var(--tr-ui); line-height: var(--lh-flat); color: var(--c-on-dark); text-decoration: none; }
-.navmenu__cta { font-size: var(--fs-ui); font-weight: var(--fw-bold); letter-spacing: var(--tr-cta); line-height: var(--lh-flat); color: var(--c-on-light); text-decoration: none; }
 
-.nav {
-  position: absolute; left: calc(50% - 439px); top: 43px; width: 880px; height: 52px;
-  border-radius: 26px; background: var(--c-surface-nav); z-index: 20;
+@keyframes odally-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-.nav-brand-wrap { position: absolute; left: 20px; top: 0; height: 52px; display: flex; align-items: center; text-decoration: none; }
-.nav a.link { position: absolute; top: 0; height: 52px; display: flex; align-items: center; transform: translateX(-50%); color: #fff; font-size: var(--fs-ui); font-weight: var(--fw-medium); letter-spacing: var(--tr-ui); line-height: 1; text-decoration: none; white-space: nowrap; }
-.link.l1 { left: 279px; } .link.l2 { left: 386.5px; } .link.l3 { left: 483px; } .link.l4 { left: 571px; }
-.btn { position: absolute; border: 0; border-radius: 17px; height: 34px; display: flex; align-items: center; justify-content: center; font-family: inherit; font-size: var(--fs-ui); letter-spacing: var(--tr-cta); line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer; }
-.btn--nav { left: 718px; top: 9px; width: 153px; background: #fff; color: #000; font-weight: var(--fw-bold); }
-.btn--hero { left: calc(50% - 64px); top: calc(388px + var(--dsk-hero-dy)); width: 129px; background: #000; color: #fff; font-weight: var(--fw-medium); }
-.burger, .navmenu { display: none; }
-.hero-h1 { position: absolute; left: 0; right: 0; top: calc(203px + var(--dsk-hero-dy)); margin: 0; text-align: center; white-space: pre-line; }
-.hero-sub { position: absolute; left: 0; right: 0; top: calc(333px + var(--dsk-hero-dy)); margin: 0; text-align: center; white-space: pre-line; }
-.band { position: absolute; left: 0; right: 0; top: calc(473px + var(--dsk-band-dy)); bottom: 0; overflow: hidden; border-radius: 0; background-color: #0db5ed; }
-.band__video { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-.card {
-  position: absolute; left: calc(50% - 273px); top: calc(549px + var(--dsk-band-dy));
-  width: var(--u); height: calc(var(--dp) * 340); transform: scale(var(--dsk-card-s)); transform-origin: top center;
-  overflow: hidden; border-radius: calc(var(--dp) * 16); background: var(--c-surface-card);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.6), 0 0 calc(var(--dp) * 9) calc(var(--dp) * 3) rgba(255,255,255,.5), 0 calc(var(--dp) * 22) calc(var(--dp) * 64) rgba(2,72,105,.16);
+@keyframes odally-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-.eyebrow { position: absolute; left: calc(var(--dp) * 19); top: calc(var(--dp) * 21); white-space: nowrap; }
-.cardtitle { position: absolute; left: calc(var(--dp) * 18); top: calc(var(--dp) * 47); white-space: nowrap; }
-.meta { position: absolute; left: calc(var(--dp) * 15); top: calc(var(--dp) * 81); height: calc(var(--dp) * 28); display: flex; align-items: center; white-space: nowrap; }
-.avatars { position: absolute; left: 0; top: 0; height: calc(var(--dp) * 28); width: calc(var(--dp) * 48); }
-.av { position: absolute; top: 0; width: calc(var(--dp) * 28); height: calc(var(--dp) * 28); border: max(1px, calc(var(--dp) * 2)) solid #fff; border-radius: 50%; background-size: cover; background-position: center; }
-.av1 { left: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%238d6a52'/%3E%3Ccircle cx='20' cy='16' r='9' fill='%23d9a882'/%3E%3Cellipse cx='20' cy='38' rx='14' ry='13' fill='%233c3a44'/%3E%3C/svg%3E"); }
-.av2 { left: calc(var(--dp) * 11); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23b9b3ad'/%3E%3Ccircle cx='20' cy='15' r='9' fill='%23e8c4a0'/%3E%3Cellipse cx='20' cy='38' rx='14' ry='13' fill='%23786f66'/%3E%3C/svg%3E"); }
-.av3 { left: calc(var(--dp) * 22); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23a08b7a'/%3E%3Ccircle cx='20' cy='16' r='9' fill='%23dda882'/%3E%3Cellipse cx='20' cy='38' rx='14' ry='13' fill='%236b4f3f'/%3E%3C/svg%3E"); }
-.clockicon { position: absolute; left: calc(var(--dp) * 66); top: calc(var(--dp) * 5); width: calc(var(--dp) * 14); height: calc(var(--dp) * 14); }
-.metatext { position: absolute; left: calc(var(--dp) * 89); top: calc(var(--dp) * -2); height: calc(var(--dp) * 28); display: flex; align-items: center; white-space: nowrap; }
-.sep { padding: 0 calc(var(--dp) * 10); }
-.tabs { position: absolute; left: 0; right: 0; top: calc(var(--dp) * 129); height: calc(var(--dp) * 30); }
-.tab { position: absolute; top: 0; height: calc(var(--dp) * 30); display: flex; align-items: center; color: var(--c-muted); font-size: var(--fs-tab); font-weight: var(--fw-light); letter-spacing: var(--tr-tab); line-height: 1; white-space: nowrap; }
-.tab.is-active { left: calc(var(--dp) * 19); padding: 0 calc(var(--dp) * 18); color: var(--c-ink-soft); background: #fff; border-radius: calc(var(--dp) * 8) calc(var(--dp) * 8) 0 0; font-weight: var(--fw-medium); }
-.tab.is-active::after { position: absolute; left: calc(var(--dp) * 12); right: calc(var(--dp) * 13); bottom: 0; height: max(1px, calc(var(--dp) * 2)); background: var(--c-accent); content: ""; }
-.tab.t2 { left: calc(var(--dp) * 148); } .tab.t3 { left: calc(var(--dp) * 239); } .tab.t4 { left: calc(var(--dp) * 341); }
-.panel { position: absolute; left: calc(var(--dp) * 19); top: calc(var(--dp) * 160); width: calc(var(--dp) * 511); height: calc(var(--dp) * 169); border-radius: 0 calc(var(--dp) * 8) calc(var(--dp) * 8) calc(var(--dp) * 8); background: #fff; }
-.panel__heading { position: absolute; left: calc(var(--dp) * 12); top: calc(var(--dp) * 10); white-space: nowrap; }
-.row { position: absolute; left: calc(var(--dp) * 13); width: calc(var(--dp) * 485); height: calc(var(--dp) * 46); border: 1px solid var(--c-border-row); border-radius: calc(var(--dp) * 8); background: #fff; box-shadow: 0 1px calc(var(--dp) * 2) rgba(0,0,0,.03); }
-.row1 { top: calc(var(--dp) * 36); } .row2 { top: calc(var(--dp) * 87); }
-.dot { position: absolute; left: calc(var(--dp) * 7); top: calc(var(--dp) * 7); width: calc(var(--dp) * 15); height: calc(var(--dp) * 15); }
-.rowtitle { position: absolute; left: calc(var(--dp) * 33); top: calc(var(--dp) * 10); white-space: nowrap; }
-.rowowner { position: absolute; left: calc(var(--dp) * 33); top: calc(var(--dp) * 27); white-space: nowrap; }
-
-@keyframes enter-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0% 0); } }
-@keyframes enter-drop { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: 0 0; } }
-@keyframes enter-rise14 { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
-@keyframes enter-rise22 { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
-@keyframes enter-fade { from { opacity: 0; } to { opacity: 1; } }
-html[data-enter="pending"] .hero-h1 { clip-path: inset(0 0 100% 0); }
-html[data-enter="pending"] .nav { opacity: 0; translate: 0 -10px; }
-html[data-enter="pending"] .hero-sub, html[data-enter="pending"] .btn--hero { opacity: 0; translate: 0 14px; }
-html[data-enter="pending"] .card { opacity: 0; translate: 0 22px; }
-html[data-enter="pending"] .nav-brand-wrap, html[data-enter="pending"] .nav a.link, html[data-enter="pending"] .btn--nav { opacity: 0; }
-html[data-enter="run"] .nav { animation: enter-drop var(--dur-nav) var(--ease-settle) .05s both; }
-html[data-enter="run"] .nav-brand-wrap { animation: enter-fade var(--dur-navitem) var(--ease-settle) .18s both; }
-html[data-enter="run"] .link.l1 { animation: enter-fade .26s var(--ease-settle) .22s both; }
-html[data-enter="run"] .link.l2 { animation: enter-fade .30s var(--ease-settle) .26s both; }
-html[data-enter="run"] .link.l3 { animation: enter-fade .34s var(--ease-settle) .30s both; }
-html[data-enter="run"] .link.l4 { animation: enter-fade .38s var(--ease-settle) .34s both; }
-html[data-enter="run"] .btn--nav { animation: enter-fade .42s var(--ease-settle) .38s both; }
-html[data-enter="run"] .hero-h1 { animation: enter-wipe var(--dur-head) var(--ease-reveal) .30s both; }
-html[data-enter="run"] .hero-sub { animation: enter-rise14 var(--dur-copy) var(--ease-settle) .62s both; }
-html[data-enter="run"] .btn--hero { animation: enter-rise14 var(--dur-cta) var(--ease-settle) .78s both; }
-html[data-enter="run"] .card { animation: enter-rise22 var(--dur-panel) var(--ease-settle) .88s both; }
-
-@media (max-width: 939.98px), (scripting: none) {
-  :root {
-    --page-margin: clamp(16px, 4vw, 24px);
-  }
-  html, body { overflow-x: hidden; overflow-y: auto; }
-  #viewport { position: relative; width: 100%; height: auto; min-height: 100vh; overflow: visible; }
-  #stage {
-    position: relative; width: 100%; height: auto; min-height: auto; transform: none !important;
-    display: flex; flex-direction: column; align-items: center;
-    padding: clamp(16px, 4vw, 24px) var(--page-margin) 60px;
-  }
-  .nav {
-    position: relative; left: auto; top: auto; width: 100%; max-width: 820px; height: 52px; margin: 0 auto;
-    display: flex; align-items: center; border-radius: 26px; z-index: 50; padding: 0 12px;
-  }
-  .nav a.link, .btn--nav { display: none; }
-  .nav-brand-wrap { position: static; height: 100%; display: flex; align-items: center; margin-left: 4px; }
-  .burger {
-    display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 34px; height: 34px;
-    margin-left: auto; margin-right: 2px; padding: 0 7px; border: 0; border-radius: 17px; background: none;
-    cursor: pointer; -webkit-tap-highlight-color: transparent;
-  }
-  .burger:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
-  .burger__bar { display: block; width: 100%; height: 2px; border-radius: 1px; background: #fff; transition: transform .22s ease, opacity .22s ease; }
-  .nav.is-open .burger__bar:first-child { transform: translateY(3.5px) rotate(45deg); }
-  .nav.is-open .burger__bar:last-child { transform: translateY(-3.5px) rotate(-45deg); }
-  .navmenu {
-    position: absolute; top: calc(100% + 8px); right: 0; min-width: 216px; padding: 10px; display: flex;
-    flex-direction: column; border-radius: 20px; background: #000; opacity: 0; transform: translateY(-6px);
-    transition: opacity .2s ease, transform .2s ease; pointer-events: none; z-index: 60;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-  }
-  .navmenu[hidden] { display: flex; }
-  .nav.is-open .navmenu { opacity: 1; transform: none; pointer-events: auto; }
-  .navmenu__link { padding: 11px 14px; border-radius: 12px; color: #fff; text-decoration: none; font-size: 15px; font-weight: 500; }
-  .navmenu__link:hover, .navmenu__link:focus-visible { background: rgba(255,255,255,.12); }
-  .navmenu__cta { margin-top: 6px; padding: 11px 14px; border-radius: 17px; background: #fff; color: #000; text-align: center; font-weight: 700; text-decoration: none; font-size: 15px; }
-  .hero-h1 {
-    position: static; max-width: min(580px, 100%); margin: clamp(32px, 6vh, 52px) auto 0;
-    font-size: clamp(34px, 7.8vw, 50px); line-height: 1.15; text-align: center; white-space: normal; text-wrap: balance;
-  }
-  .hero-sub {
-    position: static; max-width: min(460px, 100%); margin: 16px auto 0;
-    font-size: clamp(15px, 3.8vw, 17px); line-height: 1.5; letter-spacing: -0.02em; text-align: center; white-space: normal; text-wrap: balance; color: #475569;
-  }
-  .btn--hero {
-    position: static; margin: 24px auto 0; width: 140px; height: 44px; border-radius: 22px;
-    display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600;
-  }
-  .band {
-    position: relative; left: auto; right: auto; top: auto; bottom: auto;
-    width: 100%; max-width: 560px; height: 210px; margin: 36px auto 0;
-    border-radius: 20px; overflow: hidden; background-color: #0db5ed;
-  }
-  .card {
-    position: relative; left: auto; top: auto; width: 100%; max-width: 500px;
-    margin: -48px auto 0; transform: none !important; height: auto;
-    border-radius: 20px; background: #f8fafc; padding: 18px;
-    box-shadow: 0 12px 32px rgba(2,72,105,0.12), 0 0 0 1px rgba(0,0,0,0.06);
-    display: flex; flex-direction: column; gap: 10px;
-  }
-  .eyebrow { position: static; font-size: 12px; font-weight: 500; color: #64748b; white-space: normal; }
-  .cardtitle { position: static; font-size: 19px; font-weight: 600; color: #0f172a; white-space: normal; }
-  .meta { position: static; height: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .avatars { position: relative; width: 50px; height: 26px; }
-  .av { position: absolute; top: 0; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%; }
-  .av1 { left: 0; } .av2 { left: 12px; } .av3 { left: 24px; }
-  .clockicon { position: static; width: 14px; height: 14px; }
-  .metatext { position: static; height: auto; font-size: 12px; color: #64748b; white-space: normal; }
-  .tabs { position: static; height: auto; display: flex; gap: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; overflow-x: auto; }
-  .tab { position: static; height: auto; font-size: 13px; padding: 4px 10px; border-radius: 6px; color: #64748b; }
-  .tab.is-active { background: #fff; color: #0f172a; font-weight: 600; border: 1px solid #e2e8f0; }
-  .tab.is-active::after { display: none; }
-  .panel { position: static; width: 100%; height: auto; background: #fff; border-radius: 12px; padding: 12px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; }
-  .panel__heading { position: static; font-size: 13px; font-weight: 600; color: #0f172a; white-space: normal; margin-bottom: 2px; }
-  .row { position: static; width: 100%; height: auto; min-height: 44px; border: 1px solid #f1f5f9; background: #f8fafc; border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
-  .dot { position: static; width: 14px; height: 14px; flex-shrink: 0; }
-  .rowtitle { position: static; font-size: 12px; font-weight: 500; color: #1e293b; white-space: normal; }
-  .rowowner { position: static; font-size: 11px; color: #64748b; margin-left: auto; white-space: nowrap; }
-}
-@media (max-width: 479.98px) { .hero-h1 { white-space: normal; text-wrap: balance; } }
-@media (max-height: 520px) {
-  :root { --band-h: calc(var(--card-h) + 2 * var(--card-inset)); }
-  html, body { height: auto; min-height: 100%; overflow: visible; }
-  #viewport { position: static; overflow: visible; }
-  #stage { height: auto; min-height: 100dvh; }
-}
-@media (scripting: none) { .nav:hover .navmenu, .nav:focus-within .navmenu { opacity: 1; transform: none; pointer-events: auto; } }
+.odally-anim { opacity: 0; animation: odally-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.odally-anim-1 { animation-delay: 0.05s; }
+.odally-anim-2 { animation-delay: 0.14s; }
+.odally-anim-3 { animation-delay: 0.23s; }
+.odally-anim-4 { animation-delay: 0.32s; }
+.odally-anim-5 { animation-delay: 0.42s; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .navmenu, .burger__bar { transition: none; }
+  .odally-anim { opacity: 1; animation: none; }
 }
 `;
 
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
-  const burgerRef = useRef<HTMLButtonElement>(null);
-  const stageRef = useRef<HTMLElement>(null);
-  const animationFinished = useRef(false);
+  const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
 
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        const cleanups: (() => void)[] = [];
+
+        // Headline rises in, word by word, behind a line mask.
+        const split = SplitText.create("[data-hero-headline]", { type: "lines,words", mask: "lines" });
+        gsap.from(split.words, { yPercent: 120, duration: 1, stagger: 0.07, ease: "power4.out", delay: 0.08 });
+        cleanups.push(() => split.revert());
+
+        // The live visual lands, then the status chips pop in.
+        gsap.set("[data-hero-visual]", { transformPerspective: 1500, transformOrigin: "50% 50%" });
+        gsap.from("[data-hero-visual]", { autoAlpha: 0, y: 56, scale: 0.95, duration: 1.1, ease: "power3.out", delay: 0.35 });
+        gsap.from("[data-float]", { autoAlpha: 0, y: 20, scale: 0.8, duration: 0.7, stagger: 0.12, ease: "back.out(1.7)", delay: 0.95 });
+
+        // Chips bob gently on their own.
+        gsap.utils.toArray<HTMLElement>("[data-float]").forEach((chip, i) => {
+          gsap.to(chip, { y: "+=10", duration: 2.4 + i * 0.35, ease: "sine.inOut", repeat: -1, yoyo: true, delay: 1.1 + i * 0.2 });
+        });
+
+        // Multi-layer pointer parallax: chips drift sideways by depth, the frame tilts in 3D.
+        const layers = gsap.utils.toArray<HTMLElement>("[data-parallax]").map((element) => ({
+          shift: gsap.quickTo(element, "x", { duration: 1, ease: "power3.out" }),
+          depth: Number(element.dataset.depth) || 0.4,
+        }));
+        const rotY = gsap.quickTo("[data-hero-visual]", "rotationY", { duration: 1, ease: "power3.out" });
+        const rotX = gsap.quickTo("[data-hero-visual]", "rotationX", { duration: 1, ease: "power3.out" });
+        const el = heroRef.current;
+        const move = (event: PointerEvent) => {
+          if (event.pointerType !== "mouse") return;
+          const nx = event.clientX / innerWidth - 0.5;
+          const ny = event.clientY / innerHeight - 0.5;
+          layers.forEach((layer) => layer.shift(nx * layer.depth * 70));
+          rotY(nx * 7);
+          rotX(-ny * 6);
+        };
+        el?.addEventListener("pointermove", move);
+        cleanups.push(() => el?.removeEventListener("pointermove", move));
+
+        gsap.to("[data-hero-visual]", {
+          yPercent: -8,
+          ease: "none",
+          scrollTrigger: { trigger: heroRef.current, start: "top top", end: "bottom top", scrub: 0.6 },
+        });
+
+        return () => cleanups.forEach((fn) => fn());
+      });
+    },
+    { scope: heroRef },
+  );
 
   useEffect(() => {
-    const root = document.documentElement;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reducedMotion) root.setAttribute("data-enter", "pending");
-
-    let started = false;
-    let fallbackTimer = 0;
-    let finishTimer = 0;
-    let firstFrame = 0;
-    let secondFrame = 0;
-    const finishAnimation = () => {
-      if (animationFinished.current) return;
-      animationFinished.current = true;
-      root.setAttribute("data-enter", "done");
-      window.clearTimeout(finishTimer);
-    };
-    const startAnimation = () => {
-      if (started || reducedMotion) return;
-      started = true;
-      firstFrame = window.requestAnimationFrame(() => {
-        secondFrame = window.requestAnimationFrame(() => root.setAttribute("data-enter", "run"));
-      });
-      finishTimer = window.setTimeout(finishAnimation, 3000);
-    };
-    if (!reducedMotion) {
-      fallbackTimer = window.setTimeout(startAnimation, 1200);
-      void document.fonts.ready.then(() => {
-        window.clearTimeout(fallbackTimer);
-        startAnimation();
-      });
-    }
-
-    const fitStage = () => {
-      const stage = stageRef.current;
-      if (!stage) return;
-      if (window.innerWidth < 940) {
-        stage.style.width = "";
-        stage.style.height = "";
-        stage.style.transform = "";
-        stage.style.removeProperty("--dsk-card-s");
-        stage.style.removeProperty("--dsk-band-dy");
-        stage.style.removeProperty("--dsk-hero-dy");
-        setMenuOpen(false);
-        return;
-      }
-      const vw = window.innerWidth;
-      const vh = window.visualViewport?.height ?? window.innerHeight;
-      const scale = Math.min(vh / 860, vw / 960);
-      const width = vw / scale;
-      const height = vh / scale;
-      const cardScaleMax = Math.min(880, 0.8 * width) / 548;
-      const cardScale = Math.max(1, Math.min((height - 549) / 340, cardScaleMax));
-      const bandShift = Math.max(0, height - 549 - 340 * cardScale);
-      stage.style.width = `${width}px`;
-      stage.style.height = `${height}px`;
-      stage.style.transform = `scale(${scale})`;
-      stage.style.setProperty("--dsk-card-s", String(cardScale));
-      stage.style.setProperty("--dsk-band-dy", `${bandShift}px`);
-      stage.style.setProperty("--dsk-hero-dy", `${0.55 * bandShift}px`);
-      setMenuOpen(false);
-    };
-    const outsideClick = (event: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) setMenuOpen(false);
-    };
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && navRef.current?.classList.contains("is-open")) {
-        setMenuOpen(false);
-        burgerRef.current?.focus();
-      }
-    };
-    const card = document.querySelector(".card");
-    const cardEnded = () => finishAnimation();
-    window.addEventListener("resize", fitStage);
-    window.addEventListener("orientationchange", fitStage);
-    window.addEventListener("pageshow", fitStage);
-    window.visualViewport?.addEventListener("resize", fitStage);
-    document.addEventListener("click", outsideClick);
-    document.addEventListener("keydown", keydown);
-    card?.addEventListener("animationend", cardEnded, { once: true });
-    fitStage();
-    void document.fonts.ready.then(fitStage);
-
-    return () => {
-      window.clearTimeout(fallbackTimer);
-      window.clearTimeout(finishTimer);
-      window.cancelAnimationFrame(firstFrame);
-      window.cancelAnimationFrame(secondFrame);
-      window.removeEventListener("resize", fitStage);
-      window.removeEventListener("orientationchange", fitStage);
-      window.removeEventListener("pageshow", fitStage);
-      window.visualViewport?.removeEventListener("resize", fitStage);
-      document.removeEventListener("click", outsideClick);
-      document.removeEventListener("keydown", keydown);
-      card?.removeEventListener("animationend", cardEnded);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const onCardAnimationEnd = () => {
-    if (document.documentElement.dataset.enter === "run") {
-      document.documentElement.dataset.enter = "done";
-    }
-  };
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   return (
     <>
       <style>{pageStyles}</style>
-      <main className="min-h-screen bg-[#ffffff] text-[#000000]">
-        <div id="viewport">
-          <section id="stage" ref={stageRef} aria-label="Odally">
-            <nav className={`nav${menuOpen ? " is-open" : ""}`} ref={navRef} aria-label="Main navigation">
-            <a href="/" className="nav-brand-wrap" aria-label="Odally Home">
-              <OdallyLogo animated color="#ffffff" className="h-6 w-auto" />
+      <SmoothScroll />
+      <div className="odally-home min-h-screen overflow-x-clip">
+        {/* NAV */}
+        <header
+          ref={headerRef}
+          className="sticky top-0 z-50 w-full px-4 pt-4 sm:pt-5"
+          aria-label="Site header"
+        >
+          <nav
+            className={`relative mx-auto flex h-14 w-full max-w-[920px] items-center gap-2 rounded-full bg-black pl-5 pr-2.5 text-white transition-shadow duration-300 ${
+              scrolled ? "shadow-[0_12px_34px_-12px_rgba(0,0,0,0.55)]" : "shadow-[0_6px_20px_-12px_rgba(0,0,0,0.4)]"
+            }`}
+          >
+            <a href="/" className="flex items-center" aria-label="Odally home">
+              <OdallyLogo animated color="#ffffff" className="h-[22px] w-auto" />
             </a>
-            <a className="link l1" href="#product">Product</a>
-            <a className="link l2" href="#how-it-works">How it works</a>
-            <a className="link l3" href="#pricing">Pricing</a>
-            <a className="link l4" href="#faq">FAQ</a>
-            <a className="btn btn--nav" href="/dashboard">Get Started</a>
+
+            <div className="ml-6 hidden items-center gap-7 md:flex">
+              {NAV_LINKS.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  className="text-[14.5px] font-medium tracking-[-0.01em] text-white/85 transition-colors hover:text-white"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </div>
+
+            <a
+              href="/dashboard"
+              className="ml-auto hidden h-10 items-center justify-center rounded-full bg-white px-6 text-[14.5px] font-semibold tracking-[-0.01em] text-black transition-colors hover:bg-[#ecfbff] md:inline-flex"
+            >
+              Get Started
+            </a>
+
+            {/* Mobile toggle */}
             <button
-              className="burger"
-              ref={burgerRef}
               type="button"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
-              aria-controls="nav-menu"
-              onClick={(event) => { event.stopPropagation(); setMenuOpen((open) => !open); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setMenuOpen((o) => !o);
+              }}
+              className="ml-auto flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full md:hidden"
             >
-              <span className="burger__bar" /><span className="burger__bar" />
+              <span
+                className={`block h-[2px] w-[18px] rounded-full bg-white transition-transform duration-200 ${
+                  menuOpen ? "translate-y-[3.5px] rotate-45" : ""
+                }`}
+              />
+              <span
+                className={`block h-[2px] w-[18px] rounded-full bg-white transition-transform duration-200 ${
+                  menuOpen ? "-translate-y-[3.5px] -rotate-45" : ""
+                }`}
+              />
             </button>
-            <div id="nav-menu" className="navmenu" hidden={!menuOpen}>
-              <a className="navmenu__link" href="#product" onClick={closeMenu}>Product</a>
-              <a className="navmenu__link" href="#how-it-works" onClick={closeMenu}>How it works</a>
-              <a className="navmenu__link" href="#pricing" onClick={closeMenu}>Pricing</a>
-              <a className="navmenu__link" href="#faq" onClick={closeMenu}>FAQ</a>
-              <a className="navmenu__cta" href="/dashboard" onClick={closeMenu}>Get Started</a>
+
+            {/* Mobile menu */}
+            <div
+              className={`absolute right-0 top-[calc(100%+10px)] w-[240px] flex-col rounded-3xl bg-black p-2.5 shadow-[0_18px_44px_-14px_rgba(0,0,0,0.55)] transition-all duration-200 md:hidden ${
+                menuOpen ? "flex opacity-100 translate-y-0" : "pointer-events-none hidden -translate-y-1 opacity-0"
+              }`}
+            >
+              {NAV_LINKS.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-2xl px-4 py-3 text-[15px] font-medium text-white/90 transition-colors hover:bg-white/10"
+                >
+                  {l.label}
+                </a>
+              ))}
+              <a
+                href="/dashboard"
+                onClick={() => setMenuOpen(false)}
+                className="mt-1.5 rounded-full bg-white px-4 py-3 text-center text-[15px] font-semibold text-black"
+              >
+                Get Started
+              </a>
             </div>
           </nav>
+        </header>
 
-          <h1 className="hero-h1 t-display">Let your meetings{`\n`}run themselves</h1>
-          <p className="hero-sub t-body">Schedule a meeting, choose what to present, and let your AI agent show up for you.</p>
-          <a className="btn btn--hero" href="/dashboard">Get Started</a>
+        {/* HERO */}
+        <section
+          ref={heroRef}
+          id="product"
+          className="relative mx-auto grid w-full max-w-[1240px] items-center gap-14 px-5 pb-10 pt-14 sm:pt-20 lg:grid-cols-[1.02fr_1fr] lg:gap-10 lg:pt-24"
+        >
+          {/* ambient aura */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-[-10%] top-[-6%] -z-10 h-[620px] w-[620px] rounded-full opacity-70 blur-3xl"
+            style={{ background: "radial-gradient(circle, rgba(56,198,236,0.28), rgba(56,198,236,0) 68%)" }}
+          />
 
-          <div className="band" role="presentation">
-            <video className="band__video" autoPlay muted loop playsInline poster={POSTER_URL}>
-              <source src={VIDEO_URL} type="video/mp4" />
-            </video>
+          {/* LEFT — copy */}
+          <div className="relative z-10 text-center lg:text-left">
+            <span className="odally-anim odally-anim-1 inline-flex items-center gap-2 rounded-full border border-[#ededed] bg-white px-3.5 py-1.5 text-[12.5px] font-semibold tracking-[-0.01em] text-[#2e2e2e] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38c6ec] opacity-60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#38c6ec]" />
+              </span>
+              AI meeting agent · live in Google Meet
+            </span>
+
+            <h1
+              data-hero-headline
+              className="mt-6 text-[44px] font-[560] leading-[0.98] tracking-[-0.058em] text-black sm:text-[62px] lg:text-[74px]"
+            >
+              Let your meetings <span className="text-[#159fc5]">run themselves.</span>
+            </h1>
+
+            <p className="odally-anim odally-anim-3 mx-auto mt-6 max-w-[520px] text-[17px] leading-[1.5] tracking-[-0.025em] text-[#4a4a4a] sm:text-[19px] lg:mx-0">
+              Schedule a meeting, choose what to present, and your AI agent shows up, shares its screen, presents, and reports back — so you don&apos;t have to.
+            </p>
+
+            <div className="odally-anim odally-anim-4 mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
+              <a
+                href="/dashboard"
+                className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-black px-8 text-[15.5px] font-semibold tracking-[-0.01em] text-white transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(0,0,0,0.5)] sm:w-auto"
+              >
+                Get started free
+                <span className="transition-transform group-hover:translate-x-0.5">→</span>
+              </a>
+              <a
+                href="#how-it-works"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#e3e3e3] bg-white px-7 text-[15.5px] font-semibold tracking-[-0.01em] text-black transition-colors hover:bg-[#f7f7f7] sm:w-auto"
+              >
+                <Play className="h-4 w-4 text-[#159fc5]" fill="currentColor" strokeWidth={0} />
+                See how it works
+              </a>
+            </div>
+
+            <div className="odally-anim odally-anim-5 mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13.5px] font-medium tracking-[-0.01em] text-[#8a8a8a] lg:justify-start">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckDot /> 60 free credits
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckDot /> No card required
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckDot /> Cancel anytime
+              </span>
+            </div>
           </div>
 
-          <article className="card" aria-label="Scheduled meeting preview" onAnimationEnd={onCardAnimationEnd}>
-            <div className="eyebrow t-eyebrow"># Product Demo · Google Meet</div>
-            <div className="cardtitle t-title">Client Presentation</div>
-            <div className="meta t-meta">
-              <div className="avatars" aria-hidden="true"><span className="av av1" /><span className="av av2" /><span className="av av3" /></div>
-              <svg className="clockicon" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="#d9d9d9" /><path d="M7 3.6v3.6l2.3 1.4" fill="none" stroke="#f2f2f2" strokeWidth="1.3" strokeLinecap="round" /></svg>
-              <span className="metatext">Today at 10:30 a.m.<span className="sep">&bull;</span>45 mins<span className="sep">&bull;</span>Scheduled</span>
-            </div>
-            <div className="tabs" aria-label="Meeting preview tabs">
-              <span className="tab is-active">Meeting</span><span className="tab t2">Presentation</span><span className="tab t3">Settings</span><span className="tab t4">Activity</span>
-            </div>
-            <section className="panel" aria-label="Meeting details">
-              <div className="panel__heading t-heading">Meeting Details</div>
-              <div className="row row1">
-                <svg className="dot" viewBox="0 0 15 15" aria-hidden="true"><circle cx="7.5" cy="7.5" r="7.5" fill="#2a9a30" /><path d="M4.1 7.15 6.05 9.05 9.9 5.2" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                <div className="rowtitle t-item">AI agent will join automatically</div>
-                <div className="rowowner t-caption">Google Meet</div>
+          {/* RIGHT — live agent visual */}
+          <div className="relative z-10 mx-auto w-full max-w-[560px] lg:mx-0">
+            <div
+              data-hero-visual
+              className="relative overflow-hidden rounded-[20px] border border-[#1b1b1b] bg-[#0b0b0b] shadow-[0_50px_120px_-45px_rgba(2,72,105,0.6)]"
+            >
+              {/* window chrome */}
+              <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+                <span className="h-3 w-3 rounded-full bg-[#2e2e2e]" />
+                <span className="h-3 w-3 rounded-full bg-[#2e2e2e]" />
+                <span className="h-3 w-3 rounded-full bg-[#2e2e2e]" />
+                <span className="ml-3 truncate text-[12px] font-medium text-white/45">Google Meet · Client Presentation</span>
+                <span className="ml-auto flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-medium text-white/70 ring-1 ring-white/10">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#38c6ec]" /> 48:12
+                </span>
               </div>
-              <div className="row row2">
-                <svg className="dot" viewBox="0 0 15 15" aria-hidden="true"><circle cx="7.5" cy="7.5" r="7.5" fill="#f6a825" /><path d="M5.8 5.5c.1-1 1-1.6 2-1.4.8.1 1.3.7 1.3 1.4 0 .8-.5 1.1-1.1 1.6-.6.4-.8.7-.8 1.4" fill="none" stroke="#fff" strokeWidth="1.25" strokeLinecap="round" /><circle cx="7" cy="10.05" r=".78" fill="#fff" /></svg>
-                <div className="rowtitle t-item">Product Demo.mp4</div>
-                <div className="rowowner t-caption">Presentation video</div>
+
+              {/* stage */}
+              <div className="relative aspect-[16/11] w-full bg-black">
+                <video className="h-full w-full object-cover object-top" autoPlay muted loop playsInline poster={POSTER_URL}>
+                  <source src={VIDEO_URL} type="video/mp4" />
+                </video>
+
+                {/* presenting badge */}
+                <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-[11.5px] font-semibold text-white backdrop-blur">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#38c6ec]" /> Presenting
+                </span>
+
+                {/* participant tiles */}
+                <div className="absolute bottom-16 right-3 flex gap-2">
+                  <div className="relative h-14 w-20 overflow-hidden rounded-lg bg-[#13303a] ring-2 ring-[#38c6ec]">
+                    <div className="flex h-full w-full items-center justify-center text-[11px] font-bold text-[#8fe3fb]">Agent</div>
+                    <span className="absolute bottom-1 left-1 h-1.5 w-1.5 rounded-full bg-[#38c6ec]" />
+                  </div>
+                  <div className="h-14 w-20 overflow-hidden rounded-lg bg-gradient-to-br from-[#3a3a44] to-[#1f1f26]">
+                    <div className="flex h-full w-full items-center justify-center text-[11px] font-semibold text-white/60">You</div>
+                  </div>
+                </div>
+
+                {/* control bar */}
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-gradient-to-t from-black/85 to-transparent py-3.5">
+                  <ControlButton><Mic className="h-4 w-4" /></ControlButton>
+                  <ControlButton><VideoIcon className="h-4 w-4" /></ControlButton>
+                  <ControlButton active><MonitorUp className="h-4 w-4" /></ControlButton>
+                  <ControlButton danger><PhoneOff className="h-4 w-4" /></ControlButton>
+                </div>
               </div>
-            </section>
-          </article>
+            </div>
+
+            {/* floating status chips (desktop) */}
+            <div
+              data-float
+              data-parallax
+              data-depth="1.1"
+              className="absolute -left-6 top-14 hidden items-center gap-2.5 rounded-2xl border border-[#ededed] bg-white/95 px-3.5 py-2.5 shadow-[0_18px_40px_-18px_rgba(2,72,105,0.4)] backdrop-blur lg:flex"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e9fbf0] text-[#15a54a]">
+                <Check className="h-4 w-4" strokeWidth={3} />
+              </span>
+              <span>
+                <span className="block text-[12.5px] font-semibold tracking-[-0.01em] text-black">Joined Google Meet</span>
+                <span className="block text-[11px] text-[#9a9a9a]">On time, automatically</span>
+              </span>
+            </div>
+
+            <div
+              data-float
+              data-parallax
+              data-depth="1.5"
+              className="absolute -right-7 top-1/3 hidden items-center gap-2.5 rounded-2xl border border-[#ededed] bg-white/95 px-3.5 py-2.5 shadow-[0_18px_40px_-18px_rgba(2,72,105,0.4)] backdrop-blur lg:flex"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ecfbff] text-[#159fc5]">
+                <Play className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} />
+              </span>
+              <span>
+                <span className="block text-[12.5px] font-semibold tracking-[-0.01em] text-black">Presenting now</span>
+                <span className="block text-[11px] text-[#9a9a9a]">Product Demo.mp4</span>
+              </span>
+            </div>
+
+            <div
+              data-float
+              data-parallax
+              data-depth="0.7"
+              className="absolute -bottom-5 left-6 hidden items-center gap-2.5 rounded-2xl border border-[#ededed] bg-white/95 px-3.5 py-2.5 shadow-[0_18px_40px_-18px_rgba(2,72,105,0.4)] backdrop-blur lg:flex"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f4f0ff] text-[#7c5cff]">
+                <Sparkles className="h-4 w-4" strokeWidth={2} />
+              </span>
+              <span>
+                <span className="block text-[12.5px] font-semibold tracking-[-0.01em] text-black">Summary ready</span>
+                <span className="block text-[11px] text-[#9a9a9a]">Recap &amp; follow-up drafted</span>
+              </span>
+            </div>
+          </div>
         </section>
-        </div>
+
+        <ParticleStory />
         <LandingSections />
-      </main>
+      </div>
+      <ScrollReveals />
     </>
+  );
+}
+
+function CheckDot() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-4 w-4 text-[#38c6ec]" aria-hidden="true">
+      <circle cx="8" cy="8" r="8" fill="currentColor" />
+      <path d="M4.6 8.1 7 10.4l4-4.6" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ControlButton({
+  children,
+  active,
+  danger,
+}: {
+  children: ReactNode;
+  active?: boolean;
+  danger?: boolean;
+}) {
+  return (
+    <span
+      className={`flex h-9 w-9 items-center justify-center rounded-full ${
+        danger
+          ? "bg-[#e5484d] text-white"
+          : active
+          ? "bg-[#38c6ec] text-black"
+          : "bg-white/10 text-white ring-1 ring-white/15"
+      }`}
+    >
+      {children}
+    </span>
   );
 }
