@@ -1,6 +1,7 @@
 import { inngest } from "@/lib/inngest";
 import { prisma } from "@/lib/prisma";
 import { getGoogleTokensForUser, refreshGoogleAccessToken } from "@/lib/googleAuth";
+import { CREDITS_PER_MINUTE, deductCredits, requireCredits } from "@/lib/credits";
 
 async function logEvent(meetingId: string, status: string, level: string, message: string) {
   try {
@@ -65,10 +66,31 @@ export const runMeetingAgent = inngest.createFunction(
     await step.run("mark-launching", async () => {
       await prisma.scheduledMeeting.update({
         where: { id: meetingId },
-        data: { status: "launching" },
+        data: { status: "launching", startedAt: new Date() },
       });
       await logEvent(meetingId, "launching", "info", "Agent is preparing to join the meeting.");
     });
+
+    const hasCredits = await step.run("check-credits", async () => {
+      const check = await requireCredits(meeting.userId, 1);
+      if (!check.ok) {
+        await prisma.scheduledMeeting.update({
+          where: { id: meetingId },
+          data: { status: "failed", completedAt: new Date() },
+        });
+        await logEvent(
+          meetingId,
+          "failed",
+          "error",
+          "Insufficient credits at launch time (0 credits remaining). Please top up your balance."
+        );
+      }
+      return check.ok;
+    });
+
+    if (!hasCredits) {
+      return { success: false, reason: "insufficient_credits" };
+    }
 
     const { accessToken, refreshToken } = await step.run("get-google-tokens", async () => {
       try {
@@ -156,11 +178,47 @@ export const runMeetingAgent = inngest.createFunction(
 
       if (status === "completed" || status === "failed") {
         await step.run("mark-final", async () => {
+          const completedAt = new Date();
+          let durationMinutes: number | undefined;
+          let attendanceCharged = 0;
+
+          if (status === "completed") {
+            const current = await prisma.scheduledMeeting.findUnique({
+              where: { id: meetingId },
+              select: { startedAt: true, creditsCharged: true },
+            });
+            const startMs = current?.startedAt ? new Date(current.startedAt).getTime() : Date.now() - 60_000;
+            durationMinutes = Math.max(1, Math.ceil((completedAt.getTime() - startMs) / 60_000));
+
+            if (!current?.creditsCharged) {
+              const deduction = await deductCredits({
+                userId: meeting.userId,
+                amount: durationMinutes * CREDITS_PER_MINUTE,
+                type: "meeting_attendance",
+                description: `Live agent attendance (${durationMinutes} min)`,
+                meetingId,
+              });
+              attendanceCharged = deduction.charged;
+            }
+          }
+
           await prisma.scheduledMeeting.update({
             where: { id: meetingId },
-            data: { status },
+            data: {
+              status,
+              completedAt,
+              ...(durationMinutes !== undefined ? { durationMinutes } : {}),
+              ...(attendanceCharged > 0 ? { creditsCharged: { increment: attendanceCharged } } : {}),
+            },
           });
-          await logEvent(meetingId, status, status === "failed" ? "error" : "info", `Meeting ${status}`);
+          await logEvent(
+            meetingId,
+            status,
+            status === "failed" ? "error" : "success",
+            status === "completed"
+              ? `Meeting completed (${durationMinutes} min · ${attendanceCharged} credits used).`
+              : `Meeting failed (0 credits charged).`
+          );
         });
 
         if (status === "completed") {

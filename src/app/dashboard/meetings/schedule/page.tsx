@@ -177,7 +177,18 @@ function ScheduleMeetingContent() {
         }),
       });
 
-      if (!res.ok) throw new Error("Failed to schedule");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        if (res.status === 402 || errData.code === "INSUFFICIENT_CREDITS") {
+          setIsSubmitting(false);
+          if (confirm(`${errData.error || "Insufficient credits."} Go to Billing & Credits to top up?`)) {
+            router.push("/dashboard/billing");
+          }
+          return;
+        }
+        throw new Error(errData.error || "Failed to schedule");
+      }
+      window.dispatchEvent(new Event("odally:credits-updated"));
       router.refresh();
       router.push(`/dashboard`);
     } catch (error) {

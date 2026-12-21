@@ -321,6 +321,84 @@ export function LandingSections() {
         </div>
       </section>
 
+      {/* 15. CREDIT-BASED PRICING */}
+      <section id="pricing" className="py-24 md:py-32 bg-[#ffffff] border-t border-[#ededed]">
+        <div className="max-w-[1000px] mx-auto px-6">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <span className="inline-block text-[12px] font-bold tracking-[0.12em] uppercase text-[#159fc5] mb-3">
+              SIMPLE CREDIT PRICING
+            </span>
+            <h2 className="text-[36px] md:text-[48px] font-regular tracking-[-0.05em] leading-[1.1] mb-5">
+              Start with 60 free credits. Pay only for what you use.
+            </h2>
+            <p className="text-[16px] text-[#2e2e2e] tracking-[-0.03em] leading-[1.5]">
+              1 credit = 1 minute of live meeting attendance &nbsp;·&nbsp; 5 credits per AI executive summary &amp; follow-up draft. Credits never expire.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-4 gap-5">
+            <div className="border border-[#ededed] rounded-2xl p-6 bg-[#f9f9f9] flex flex-col justify-between">
+              <div>
+                <div className="text-[12px] font-bold uppercase tracking-wider text-[#777777] mb-2">Free Starter</div>
+                <div className="text-[34px] font-bold tracking-[-0.04em]">$0</div>
+                <div className="text-[13px] font-semibold text-[#159fc5] mb-4">60 credits on signup</div>
+                <p className="text-[13.5px] text-[#555555] leading-relaxed">
+                  No card required. Test live Google Meet attendance, briefings &amp; recaps immediately.
+                </p>
+              </div>
+              <Link href="/dashboard" className="mt-6 w-full h-10 rounded-lg border border-[#dcdcdc] bg-white flex items-center justify-center text-[13px] font-semibold hover:bg-[#f2f2f2] transition-colors">
+                Start Free
+              </Link>
+            </div>
+
+            <div className="border border-[#ededed] rounded-2xl p-6 bg-white flex flex-col justify-between">
+              <div>
+                <div className="text-[12px] font-bold uppercase tracking-wider text-[#777777] mb-2">Starter Pack</div>
+                <div className="text-[34px] font-bold tracking-[-0.04em]">$9</div>
+                <div className="text-[13px] font-semibold text-[#159fc5] mb-4">200 credits</div>
+                <p className="text-[13.5px] text-[#555555] leading-relaxed">
+                  Up to 200 live meeting minutes. Video, document &amp; talking-point presentations.
+                </p>
+              </div>
+              <Link href="/dashboard/billing" className="mt-6 w-full h-10 rounded-lg border border-[#dcdcdc] bg-white flex items-center justify-center text-[13px] font-semibold hover:bg-[#f2f2f2] transition-colors">
+                Get Starter
+              </Link>
+            </div>
+
+            <div className="border-2 border-[#38c6ec] rounded-2xl p-6 bg-white shadow-[0_16px_36px_-18px_rgba(21,159,197,0.28)] flex flex-col justify-between relative">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[12px] font-bold uppercase tracking-wider text-[#159fc5]">Pro Pack</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ecfbff] text-[#159fc5]">Popular</span>
+                </div>
+                <div className="text-[34px] font-bold tracking-[-0.04em]">$24</div>
+                <div className="text-[13px] font-semibold text-[#159fc5] mb-4">650 credits</div>
+                <p className="text-[13.5px] text-[#555555] leading-relaxed">
+                  Built for frequent demos, client calls, live Q&amp;A, keyword alerts &amp; recaps.
+                </p>
+              </div>
+              <Link href="/dashboard/billing" className="mt-6 w-full h-10 rounded-lg bg-[#000000] text-white flex items-center justify-center text-[13px] font-semibold hover:opacity-90 transition-opacity">
+                Buy Pro Pack
+              </Link>
+            </div>
+
+            <div className="border border-[#ededed] rounded-2xl p-6 bg-white flex flex-col justify-between">
+              <div>
+                <div className="text-[12px] font-bold uppercase tracking-wider text-[#777777] mb-2">Scale Pack</div>
+                <div className="text-[34px] font-bold tracking-[-0.04em]">$59</div>
+                <div className="text-[13px] font-semibold text-[#159fc5] mb-4">2,000 credits</div>
+                <p className="text-[13.5px] text-[#555555] leading-relaxed">
+                  Highest volume at $0.0295/credit for active teams and educators.
+                </p>
+              </div>
+              <Link href="/dashboard/billing" className="mt-6 w-full h-10 rounded-lg border border-[#dcdcdc] bg-white flex items-center justify-center text-[13px] font-semibold hover:bg-[#f2f2f2] transition-colors">
+                Get Scale
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 16. FINAL CTA */}
       <section className="py-24 md:py-40 bg-[#38c6ec] text-[#000000] text-center">
         <div className="max-w-[800px] mx-auto px-6">

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { generateMeetingSummaryWithAI, generateFollowUpEmailWithAI } from "@/lib/deepseek";
+import { AI_SUMMARY_CREDITS, deductCredits, requireCredits } from "@/lib/credits";
 
 export async function POST(
   request: Request,
@@ -55,6 +56,25 @@ export async function POST(
       try { existingQuestions = JSON.parse(meeting.attendeeQuestions); } catch {}
     }
 
+    const creditCheck = await requireCredits(meeting.userId, AI_SUMMARY_CREDITS);
+    if (!creditCheck.ok) {
+      if (isWorker) {
+        return NextResponse.json({
+          success: false,
+          skipped: true,
+          reason: "insufficient_credits",
+        });
+      }
+      return NextResponse.json(
+        {
+          error: `Insufficient credits. Generating an AI summary requires ${AI_SUMMARY_CREDITS} credits.`,
+          code: "INSUFFICIENT_CREDITS",
+          balance: creditCheck.balance,
+        },
+        { status: 402 }
+      );
+    }
+
     // Call DeepSeek AI solely with user briefing materials and in-call captions/questions
     // (Google Calendar metadata such as event title, times, attendees, and links are never sent)
     const aiSummary = await generateMeetingSummaryWithAI({
@@ -76,6 +96,14 @@ export async function POST(
       attendeeQuestions: existingQuestions,
     });
 
+    const deduction = await deductCredits({
+      userId: meeting.userId,
+      amount: AI_SUMMARY_CREDITS,
+      type: "ai_summary",
+      description: "AI Executive Summary & Follow-Up Email",
+      meetingId: id,
+    });
+
     const updated = await prisma.scheduledMeeting.update({
       where: { id },
       data: {
@@ -83,11 +111,14 @@ export async function POST(
         followUpDraft,
         mentions: meeting.mentions || JSON.stringify([]),
         attendeeQuestions: meeting.attendeeQuestions || JSON.stringify([]),
+        ...(deduction.charged > 0 ? { creditsCharged: { increment: deduction.charged } } : {}),
       },
     });
 
     return NextResponse.json({
       success: true,
+      creditsCharged: deduction.charged,
+      creditBalance: deduction.balanceAfter,
       summary: aiSummary,
       followUpDraft,
       mentions: JSON.parse(updated.mentions || "[]"),

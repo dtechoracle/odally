@@ -4,6 +4,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 import { fetchGoogleCalendarEvents } from "@/lib/googleAuth";
 import { inngest } from "@/lib/inngest";
+import { MIN_CREDITS_TO_SCHEDULE, requireCredits } from "@/lib/credits";
 
 export async function POST(request: Request) {
   await connection();
@@ -101,6 +102,18 @@ export async function POST(request: Request) {
         meeting: updated,
         message: `Updated materials & scheduled Odally for "${updated.title}"!`,
       });
+    }
+
+    const creditCheck = await requireCredits(user.id, MIN_CREDITS_TO_SCHEDULE);
+    if (!creditCheck.ok) {
+      return NextResponse.json(
+        {
+          error: "Insufficient credits. Top up your balance to dispatch Odally.",
+          code: "INSUFFICIENT_CREDITS",
+          balance: creditCheck.balance,
+        },
+        { status: 402 }
+      );
     }
 
     const newMeeting = await prisma.scheduledMeeting.create({

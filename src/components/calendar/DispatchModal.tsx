@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import {
   FileText,
   Video as VideoIcon,
@@ -172,10 +173,11 @@ export function DispatchModal({
       const data = await res.json().catch(() => ({}));
 
       if (res.ok) {
+        window.dispatchEvent(new Event("odally:credits-updated"));
         onSuccess(data.message || `Scheduled Odally for "${event.title}"!`);
         onClose();
       } else {
-        setError(data.error || "Could not schedule Odally for this meeting.");
+        setError(data.code === "INSUFFICIENT_CREDITS" ? "__INSUFFICIENT_CREDITS__" : data.error || "Could not schedule Odally for this meeting.");
       }
     } catch (err: any) {
       setError(err?.message || "Failed to dispatch Odally.");
@@ -231,8 +233,21 @@ export function DispatchModal({
         </DialogHeader>
 
         {error && (
-          <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
-            {error}
+          <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium flex items-center justify-between gap-3">
+            <span>
+              {error === "__INSUFFICIENT_CREDITS__"
+                ? "Insufficient credits to dispatch Odally."
+                : error}
+            </span>
+            {error === "__INSUFFICIENT_CREDITS__" && (
+              <Link
+                href="/dashboard/billing"
+                onClick={onClose}
+                className="shrink-0 font-bold underline text-red-800 hover:text-red-950"
+              >
+                Top up credits →
+              </Link>
+            )}
           </div>
         )}
 
@@ -526,9 +541,12 @@ export function DispatchModal({
         </div>
 
         <DialogFooter className="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-100">
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting} className="w-full sm:w-auto text-xs">
-            Cancel
-          </Button>
+          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+            <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting} className="text-xs">
+              Cancel
+            </Button>
+            <span className="text-[11px] text-slate-400">1 credit/min live · 5 credits/AI summary</span>
+          </div>
           <Button
             size="default"
             disabled={isSubmitting}

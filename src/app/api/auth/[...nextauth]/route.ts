@@ -2,6 +2,7 @@ import NextAuth, { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
+import { ensureStarterCredits } from "@/lib/credits";
 
 const isProductionHttps =
   process.env.NODE_ENV === "production" &&
@@ -95,6 +96,16 @@ export const authOptions: NextAuthOptions = {
         (session.user as any).refreshToken = token.refreshToken;
       }
       return session;
+    },
+  },
+
+  events: {
+    async createUser({ user }) {
+      if (user?.id) {
+        await ensureStarterCredits(user.id).catch((e) =>
+          console.error("[NextAuth] Failed to grant starter credits:", e)
+        );
+      }
     },
   },
 

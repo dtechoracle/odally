@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Odally — Grant Pitch Deck | useodally.com</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #eef3f7;
+      --bg-slide: #ffffff;
+      --ink: #000000;
+      --ink-soft: #262b31;
+      --muted: #64748b;
+      --faint: #94a3b8;
+      --border: #e6ebf0;
+      --surface-soft: #f6f9fb;
+      --surface-card: #f1f6f9;
+      --accent: #38c6ec;
+      --accent-deep: #159fc5;
+      --accent-soft: #ecfbff;
+      --accent-border: #bae6fd;
+      --emerald: #10b981;
+      --emerald-soft: #ecfdf5;
+      --slide-w: 1280px;
+      --slide-h: 720px;
+      --slide-scale: 1;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── FLOATING TOOLBAR (HIDDEN IN PRINT) ───────────────────────────── */
+    .deck-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .toolbar-left, .toolbar-center, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .toolbar-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-deep);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #f4f7f9;
+      border-color: #cfd8e0;
+    }
+
+    .btn-primary {
+      background: #000000;
+      border-color: #000000;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1a2026;
+      border-color: #1a2026;
+    }
+
+    .btn-icon {
+      width: 34px;
+      padding: 0;
+    }
+
+    .slide-counter {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toolbar-select {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ── DECK VIEWPORT & SCALING ──────────────────────────────────────── */
+    .deck-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      padding: 36px 24px 72px;
+    }
+
+    body.present-mode {
+      background: #0a1015;
+      overflow: hidden;
+    }
+
+    body.present-mode .deck-stage {
+      height: calc(100vh - 61px);
+      justify-content: center;
+      padding: 16px;
+      gap: 0;
+    }
+
+    .slide-frame {
+      width: calc(var(--slide-w) * var(--slide-scale));
+      height: calc(var(--slide-h) * var(--slide-scale));
+      position: relative;
+      flex: none;
+      box-shadow: 0 24px 64px -18px rgba(10, 32, 48, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.06);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-slide);
+    }
+
+    body.present-mode .slide-frame {
+      display: none;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+    }
+
+    body.present-mode .slide-frame.is-active {
+      display: block;
+    }
+
+    /* ── SLIDE BASE (FIXED 1280x720 16:9 CANVAS) ──────────────────────── */
+    .slide {
+      width: var(--slide-w);
+      height: var(--slide-h);
+      transform: scale(var(--slide-scale));
+      transform-origin: top left;
+      background: var(--bg-slide);
+      color: var(--ink);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px 64px 40px;
+    }
+
+    .slide--soft {
+      background: #fafcfe;
+    }
+
+    /* Giant watermark number matching guide deck */
+    .slide-watermark {
+      position: absolute;
+      top: -28px;
+      right: 38px;
+      font-size: 270px;
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -0.06em;
+      color: rgba(56, 198, 236, 0.09);
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+    }
+
+    /* Light-sweep visual panel matching guide deck, re-skinned in Odally cyan & crisp white */
+    .odally-beam {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, #f3fbfe 0%, #e1f6fc 48%, #ffffff 100%);
+      border: 1px solid var(--accent-border);
+      border-radius: 22px;
+    }
+
+    .odally-beam::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(21, 159, 197, 0.04) 0px,
+        rgba(21, 159, 197, 0.04) 1px,
+        transparent 1px,
+        transparent 38px
+      );
+      pointer-events: none;
+    }
+
+    .odally-beam::after {
+      content: "";
+      position: absolute;
+      left: -15%;
+      right: -15%;
+      top: 42%;
+      height: 110px;
+      transform: rotate(-7deg);
+      background: radial-gradient(ellipse at center, rgba(56, 198, 236, 0.45) 0%, rgba(56, 198, 236, 0.14) 52%, transparent 76%);
+      filter: blur(22px);
+      pointer-events: none;
+    }
+
+    .beam-dark {
+      background: linear-gradient(145deg, #06131a 0%, #0a202c 55%, #071218 100%);
+      border: 1px solid rgba(56, 198, 236, 0.28);
+      color: #ffffff;
+    }
+
+    .beam-dark::before {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(56, 198, 236, 0.08) 0px,
+        rgba(56, 198, 236, 0.08) 1px,
+        transparent 1px,
+        transparent 40px
+      );
+    }
+
+    .beam-dark::after {
+      background: radial-gradient(ellipse at center, rgba(56, 198, 236, 0.48) 0%, rgba(56, 198, 236, 0.12) 55%, transparent 78%);
+    }
+
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 30px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-deep);
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      z-index: 3;
+      padding: 18px 0 10px;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      position: relative;
+      z-index: 3;
+    }
+
+    .page-num {
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Typography */
+    h1.hero-title {
+      font-size: 66px;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 1.04;
+      margin: 0;
+    }
+
+    h2.slide-title {
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1.08;
+      margin: 0 0 12px;
+    }
+
+    p.lead {
+      font-size: 19px;
+      line-height: 1.45;
+      letter-spacing: -0.02em;
+      color: var(--ink-soft);
+      margin: 0;
+      max-width: 760px;
+    }
+
+    .accent-text {
+      color: var(--accent-deep);
+    }
+
+    /* Layout Helpers */
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 36px;
+      align-items: stretch;
+      height: 100%;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+    }
+
+    .card--soft {
+      background: var(--surface-soft);
+    }
+
+    .card--chamfer {
+      clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
+      border-radius: 14px 0 14px 14px;
+    }
+
+    .card--accent {
+      background: #ffffff;
+      border-color: var(--accent-border);
+      box-shadow: 0 16px 36px -18px rgba(21, 159, 197, 0.24);
+    }
+
+    .card--accent::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--accent);
+    }
+
+    .card-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-deep);
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin: 0 0 8px;
+    }
+
+    .card p {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #475569;
+      margin: 0;
+    }
+
+    /* Square bullet markers inspired by guide deck, styled in Odally cyan */
+    .sq-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 15px;
+    }
+
+    .sq-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      font-size: 17px;
+      line-height: 1.42;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .sq-mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--accent);
+      margin-top: 7px;
+      flex: none;
+    }
+
+    .sq-mark--dark {
+      background: #000000;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink-soft);
+    }
+
+    .badge--sky {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-deep);
+    }
+
+    .badge--green {
+      background: var(--emerald-soft);
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    .badge--black {
+      background: #000000;
+      border-color: #000000;
+      color: #ffffff;
+    }
+
+    .big-stat {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .flow-node {
+      background: #ffffff;
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 28px -16px rgba(21, 159, 197, 0.25);
+    }
+
+    .flow-node__tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-deep);
+      margin-bottom: 4px;
+    }
+
+    .flow-node__title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .flow-node__desc {
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.4;
+    }
+
+    /* Demo UI Frame */
+    .demo-browser {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: 42px 1fr;
+      height: 468px;
+    }
+
+    .demo-topbar {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+    }
+
+    .demo-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .demo-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e2e8f0;
+    }
+
+    .demo-url {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 18px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .demo-shell {
+      display: grid;
+      grid-template-columns: 196px 1fr;
+      height: 100%;
+    }
+
+    .demo-sidebar {
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+
+    .demo-nav-item {
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    .demo-nav-item.is-active {
+      background: #f1f5f9;
+      color: #000000;
+      font-weight: 700;
+      border-left: 2px solid var(--accent);
+    }
+
+    .demo-main {
+      padding: 18px 24px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      background: rgba(56, 198, 236, 0.14);
+      color: #0c4a6e;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 200;
+      background: #000000;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── MULTI-PAGE 16:9 PRINT STYLES ─────────────────────────────────── */
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      .deck-toolbar,
+      .toast {
+        display: none !important;
+      }
+
+      .deck-stage {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+        height: auto !important;
+      }
+
+      .slide-frame,
+      body.present-mode .slide-frame {
+        display: block !important;
+        width: 13.333in !important;
+        height: 7.5in !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .slide-frame:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .slide {
+        width: 1280px !important;
+        height: 720px !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Controls & Download Toolbar -->
+  <header class="deck-toolbar" aria-label="Pitch deck controls">
+    <div class="toolbar-left">
+      <div class="toolbar-brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="70 210 350 115" width="76" height="25" aria-label="Odally">
+          <path fill="#000" fill-rule="evenodd" d="M 403,276 402,277 400,277 398,278 395,282 395,290 396,292 399,295 401,296 408,296 410,295 413,292 414,290 414,282 411,278 409,277 407,277 406,276 Z M 394,249 376,249 374,253 374,255 368,266 368,268 365,272 362,269 362,267 360,265 352,249 334,249 356,288 344,312 342,314 340,319 358,319 363,308 365,306 365,304 367,302 367,300 369,298 378,279 380,277 Z M 230,253 230,254 226,258 224,262 224,264 223,265 223,279 227,287 233,293 237,295 239,295 240,296 250,296 251,295 253,295 257,293 260,290 261,291 261,295 276,295 276,249 261,249 261,252 260,253 258,251 254,249 252,249 251,248 240,248 239,249 236,249 234,251 Z M 246,261 254,261 256,262 260,266 261,268 261,276 259,278 259,279 254,283 247,283 243,281 241,279 239,275 239,269 240,268 240,266 244,262 Z M 315,217 315,295 330,295 330,217 Z M 288,217 288,295 303,295 303,217 Z M 214,217 200,217 199,218 199,252 198,253 196,251 192,249 190,249 189,248 178,248 177,249 174,249 172,251 171,251 165,257 165,258 163,260 162,262 162,264 161,265 161,278 162,279 162,282 163,284 165,286 165,287 171,293 175,295 177,295 178,296 189,296 195,293 198,290 199,291 199,295 214,295 Z M 184,261 192,261 194,262 198,266 199,268 199,276 198,278 192,283 185,283 181,281 179,279 177,275 177,269 179,265 182,262 Z" />
+          <path fill="#000" fill-rule="evenodd" d="M 113,219 112,220 109,220 103,223 101,223 95,228 94,228 87,236 83,244 83,247 82,248 82,251 81,252 81,263 82,264 82,268 83,269 83,272 86,278 91,284 91,285 93,286 98,291 102,293 104,293 107,295 110,295 111,296 126,296 127,295 129,295 130,294 135,293 137,291 141,289 149,281 149,280 151,278 151,276 153,274 153,271 155,268 155,264 156,263 156,252 155,251 155,248 154,247 153,242 150,236 142,227 141,227 136,223 134,223 131,221 128,221 124,219 Z M 113,235 124,235 128,237 134,243 134,244 137,248 137,252 138,253 138,263 137,264 137,267 135,271 133,273 133,274 130,277 124,280 113,280 112,279 110,279 103,273 99,265 99,251 100,250 100,248 102,244 109,237 Z" />
+          <path fill="#38c6ec" fill-rule="evenodd" d="M 170,302 170,313 329,313 329,302 Z" />
+        </svg>
+        <span class="toolbar-pill">Grant Pitch Deck · 16:9</span>
+      </div>
+    </div>
+
+    <div class="toolbar-center">
+      <button type="button" class="btn btn-icon" id="prevBtn" title="Previous Slide (Left Arrow)" aria-label="Previous slide">&#8592;</button>
+      <span class="slide-counter" id="slideCounter">1 / 13</span>
+      <button type="button" class="btn btn-icon" id="nextBtn" title="Next Slide (Right Arrow)" aria-label="Next slide">&#8594;</button>
+      <select class="toolbar-select" id="slideJump" aria-label="Jump to slide">
+        <option value="0">01 · Cover</option>
+        <option value="1">02 · Problem</option>
+        <option value="2">03 · Solution</option>
+        <option value="3">04 · How It Works</option>
+        <option value="4">05 · Product Demo</option>
+        <option value="5">06 · Market Opportunity</option>
+        <option value="6">07 · Business Model</option>
+        <option value="7">08 · Competitive Advantage</option>
+        <option value="8">09 · Traction &amp; Readiness</option>
+        <option value="9">10 · Go-to-Market Strategy</option>
+        <option value="10">11 · Team</option>
+        <option value="11">12 · Ask / CTA</option>
+        <option value="12">13 · Closing</option>
+      </select>
+      <button type="button" class="btn" id="modeToggle">Present Mode</button>
+    </div>
+
+    <div class="toolbar-right">
+      <button type="button" class="btn" id="downloadHtmlBtn" title="Download standalone HTML file">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download HTML
+      </button>
+      <button type="button" class="btn btn-primary" id="downloadPdfBtn" title="Export all 13 slides as a 16:9 multi-page PDF">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+        Download PDF
+      </button>
+    </div>
+  </header>
+
+  <main class="deck-stage" id="deckStage">
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SLIDE 01: COVER (GUIDE SLIDE 01)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="slide-frame is-active" data-slide="0">
+      <section class="slide odally-beam" style="border: 0; border-radius: 0;">
+        <div class="slide-watermark">01</div>
+
+        <div class="slide-header">
+          <div class="card" style="padding: 14px 20px; border-radius: 12px; background: rgba(255,255,255,0.92);">
+            <div style="font-size: 11px; font-weight: 700; color: var(--accent-deep); text-transform: uppercase; letter-spacing: 0.08em;">Founder</div>
+            <div style="font-size: 15px; font-weight: 700; margin-top: 2px;">Ezekiel Jeremiah</div>
+            <div style="font-size: 12px; color: var(--muted);">iamezekieljeremiah@gmail.com</div>
+          </div>
+          <span class="badge badge--black">useodally.com</span>
+        </div>
+
+        <div class="slide-body" style="gap: 22px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="70 210 350 115" width="180" height="59" aria-label="Odally">
+            <path fill="#000" fill-rule="evenodd" d="M 403,276 402,277 400,277 398,278 395,282 395,290 396,292 399,295 401,296 408,296 410,295 413,292 414,290 414,282 411,278 409,277 407,277 406,276 Z M 394,249 376,249 374,253 374,255 368,266 368,268 365,272 362,269 362,267 360,265 352,249 334,249 356,288 344,312 342,314 340,319 358,319 363,308 365,306 365,304 367,302 367,300 369,298 378,279 380,277 Z M 230,253 230,254 226,258 224,262 224,264 223,265 223,279 227,287 233,293 237,295 239,295 240,296 250,296 251,295 253,295 257,293 260,290 261,291 261,295 276,295 276,249 261,249 261,252 260,253 258,251 254,249 252,249 251,248 240,248 239,249 236,249 234,251 Z M 246,261 254,261 256,262 260,266 261,268 261,276 259,278 259,279 254,283 247,283 243,281 241,279 239,275 239,269 240,268 240,266 244,262 Z M 315,217 315,295 330,295 330,217 Z M 288,217 288,295 303,295 303,217 Z M 214,217 200,217 199,218 199,252 198,253 196,251 192,249 190,249 189,248 178,248 177,249 174,249 172,251 171,251 165,257 165,258 163,260 162,262 162,264 161,265 161,278 162,279 162,282 163,284 165,286 165,287 171,293 175,295 177,295 178,296 189,296 195,293 198,290 199,291 199,295 214,295 Z M 184,261 192,261 194,262 198,266 199,268 199,276 198,278 192,283 185,283 181,281 179,279 177,275 177,269 179,265 182,262 Z" />
+            <path fill="#000" fill-rule="evenodd" d="M 113,219 112,220 109,220 103,223 101,223 95,228 94,228 87,236 83,244 83,247 82,248 82,251 81,252 81,263 82,264 82,268 83,269 83,272 86,278 91,284 91,285 93,286 98,291 102,293 104,293 107,295 110,295 111,296 126,296 127,295 129,295 130,294 135,293 137,291 141,289 149,281 149,280 151,278 151,276 153,274 153,271 155,268 155,264 156,263 156,252 155,251 155,248 154,247 153,242 150,236 142,227 141,227 136,223 134,223 131,221 128,221 124,219 Z M 113,235 124,235 128,237 134,243 134,244 137,248 137,252 138,253 138,263 137,264 137,267 135,271 133,273 133,274 130,277 124,280 113,280 112,279 110,279 103,273 99,265 99,251 100,250 100,248 102,244 109,237 Z" />
+            <path fill="#38c6ec" fill-rule="evenodd" d="M 170,302 170,313 329,313 329,302 Z" />
+          </svg>
+          <h1 class="hero-title">
+            Let your meetings<br />
+            <span class="accent-text">run themselves.</span>
+          </h1>
+          <p class="lead">
+            Your autonomous AI meeting surrogate for Google Meet—joining on schedule, presenting your materials, answering live questions, and sending recaps back to you.
+          </p>
+        </div>
+
+        <div class="slide-footer">
+          <span>Odally · Grant Application Deck</span>
+          <span class="page-num">01 / 13</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SLIDE 02: PROBLEM (GUIDE SLIDE 02)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="slide-frame" data-slide="1">
+      <section class="slide">
+        <div class="slide-watermark">02</div>
+
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Problem</div>
+          <span class="badge">The Meeting Overload Drain</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-2">
+            <div style="display: flex; flex-direction: column; justify-content: center; gap: 24px;">
+              <h2 class="slide-title">Not every meeting needs you.</h2>
+              <ul class="sq-list">
+                <li>
+                  <span class="sq-mark"></span>
+                  <span>Employees average <strong>18 hrs/week</strong> in meetings; senior leaders spend nearly <strong>23 hrs/week</strong> on calls (HBR / Otter.ai).</span>
+                </li>
+                <li>
+                  <span class="sq-mark"></span>
+                  <span><strong>30%–31%</strong> of meetings are rated unnecessary—burning <strong>$100M–$145M/year</strong> per 5,000-person enterprise (Rogelberg / HBR).</span>
+                </li>
+                <li>
+                  <span class="sq-mark"></span>
+                  <span><strong>71% of senior managers</strong> say meetings are inefficient and block real deep work.</span>
+                </li>
+                <li>
+                  <span class="sq-mark"></span>
+                  <span>Current AI meeting tools only <strong>record passively</strong>—you still have to block your calendar and present the same demo or deck live.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="odally-beam" style="padding: 36px; display: flex; flex-direction: column; justify-content: space-between;">
+              <div style="position: relative; z-index: 2;">
+                <span class="badge badge--sky">Systemic Cost</span>
+              </div>
+              <div style="position: relative; z-index: 2; display: grid; gap: 16px;">
+                <div class="card" style="padding: 20px 22px;">
+                  <div class="big-stat accent-text">23 hrs</div>
+                  <div style="font-size: 13.5px; color: var(--muted); margin-top: 4px; font-weight: 600;">Average weekly meeting load for executives &amp; managers</div>
+                </div>
+                <div class="grid-2" style="gap: 14px;">
+                  <div class="card" style="padding: 16px 18px;">
+                    <div class="big-stat" style="font-size: 32px;">31%</div>
+                    <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Unnecessary calls</div>
+                  </div>
+                  <div class="card" style="padding: 16px 18px;">
+                    <div class="big-stat" style="font-size: 32px;">71%</div>
+                    <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Say meetings block work</div>
+                  </div>
+                </div>
+              </div>
+              <div style="position: relative; z-index: 2; font-size: 12px; color: var(--accent-deep); font-weight: 600;">
+                Sources: Harvard Business Review · Steven Rogelberg · Work Trend studies
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>useodally.com</span>
+          <span class="page-num">02 / 13</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SLIDE 03: SOLUTION (GUIDE SLIDE 03)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="slide-frame" data-slide="2">
+      <section class="slide">
+        <div class="slide-watermark">03</div>
+
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Solution</div>
+          <span class="badge badge--sky">Active AI Meeting Surrogate</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-2">
+            <div style="display: flex; flex-direction: column; justify-content: center; gap: 22px;">
+              <div>
+                <h2 class="slide-title">Solution</h2>
+                <p class="lead" style="font-weight: 600; color: var(--ink);">Odally: an autonomous meeting agent that:</p>
+              </div>
+              <ul class="sq-list">
+                <li>
+                  <span class="sq-mark"></span>
+                  <span>Joins your scheduled Google Meet calls autonomously right on time.</span>
+                </li>
+                <li>
+                  <span class="sq-mark"></span>
+                  <span>Presents pre-uploaded <strong>Videos</strong>, <strong>DOCX/PDF/TXT Documents</strong>, or <strong>Talking Points</strong>—or listens silently as a scribe.</span>
+                </li>
+                <li>
+                  <span class="sq-mark"></span>
+                  <span>Answers live attendee questions by <strong>voice (TTS)</strong> and <strong>chat</strong> with ~300ms conversational filler bridging.</span>
+                </li>
+                <li>
+                  <span class="sq-mark"></span>
+                  <span>Integrates with Google Calendar (<code>calendar.readonly</code>) with strict AI data isolation—zero calendar metadata sent to LLMs.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="odally-beam" style="padding: 32px; display: flex; flex-direction: column; justify-content: center; gap: 14px;">
+              <div class="card" style="position: relative; z-index: 2; padding: 18px 20px;">
+                <div class="card-kicker">4 Briefing Modes Built in DispatchModal</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                  <div style="padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent-border);">
+                    <strong style="font-size: 13px;">Video Demo</strong>
+                    <div style="font-size: 11.5px; color: var(--muted);">MP4, WebM, MOV</div>
+                  </div>
+                  <div style="padding: 10px 12px; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--border);">
+                    <strong style="font-size: 13px;">Document</strong>
+                    <div style="font-size: 11.5px; color: var(--muted);">DOCX, PDF, TXT</div>
+                  </div>
+                  <div style="padding: 10px 12px; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--border);">
+                    <strong style="font-size: 13px;">Talking Points</strong>
+                    <div style="font-size: 11.5px; color: var(--muted);">Custom agenda</div>
+                  </div>
+                  <div style="padding: 10px 12px; border-radius: 10px; background: var(--emerald-soft); border: 1px solid #a7f3d0;">
+                    <strong style="font-size: 13px;">Listen &amp; Scribe</strong>
+                    <div style="font-size: 11.5px; color: #065f46;">Notes + Alerts</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card" style="position: relative; z-index: 2; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                  <div style="font-size: 13px; font-weight: 700;">Post-Meeting Output</div>
+                  <div style="font-size: 12px; color: var(--muted);">Bullet recap + action items + 1-click follow-up email</div>
+                </div>
+                <span class="badge badge--green">Ready</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>useodally.com</span>
+          <span class="page-num">03 / 13</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SLIDE 04: HOW IT WORKS (GUIDE SLIDE 04 — CONNECTED FLOW)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="slide-frame" data-slide="3">
+      <section class="slide">
+        <div class="slide-watermark">04</div>
+
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> How It Works</div>
+          <span class="badge badge--sky">End-to-End Autonomous Pipeline</span>
+        </div>
+
+        <div class="slide-body" style="gap: 26px;">
+          <div class="grid-2" style="align-items: start; gap: 32px;">
+            <div style="display: grid; gap: 16px;">
+              <h2 class="slide-title">How It Works</h2>
+              <ul class="sq-list">
+                <li><span class="sq-mark"></span><span><strong>Calendar Event + User Briefing + Inngest Scheduler</strong> = Autonomous Presence.</span></li>
+                <li><span class="sq-mark"></span><span>Shows live execution status, keyword mentions, &amp; attendee questions in the dashboard.</span></li>
+                <li><span class="sq-mark"></span><span>Multi-layered architecture built across Next.js, Inngest, Playwright, S3, and DeepSeek-V3:</span></li>
+              </ul>
+            </div>
+
+            <div class="card card--soft" style="padding: 20px 24px;">
+              <div class="card-kicker">Verified Data Isolation Boundary</div>
+              <p style="font-size: 14px;">
+                Google Calendar (<code>calendar.readonly</code>) only schedules dispatch times and join URLs. In <code>generate-summary/route.ts</code> &amp; <code>sync/route.ts</code>, calendar titles, times, descriptions, and attendees are stripped before DeepSeek inference.
+              </p>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1fr; align-items: center; gap: 8px; margin-top: 6px;">
+            <div class="flow-node">
+              <div class="flow-node__tag">01 · Dispatch</div>
+              <div class="flow-node__title">Calendar &amp; Briefing</div>
+              <div class="flow-node__desc">User picks a Google Meet event &amp; attaches video, DOCX/TXT, or talking points.</div>
+            </div>
+            <div style="text-align: center; font-weight: 800; color: var(--accent-deep); font-size: 20px;">&#8594;</div>
+            <div class="flow-node">
+              <div class="flow-node__tag">02 · Orchestration</div>
+              <div class="flow-node__title">Inngest Durable Wait</div>
+              <div class="flow-node__desc"><code>step.sleepUntil(scheduledAt)</code> launches worker with signed S3 media URLs.</div>
+            </div>
+            <div style="text-align: center; font-weight: 800; color: var(--accent-deep); font-size: 20px;">&#8594;</div>
+            <div class="flow-node" style="border-color: var(--accent); background: var(--accent-soft);">
+              <div class="flow-node__tag">03 · Live Call</div>
+              <div class="flow-node__title">Playwright + TTS + AI</div>
+              <div class="flow-node__desc">Joins Meet, speaks intro, monitors captions/chat, answers Q&amp;A (~300ms fillers).</div>
+            </div>
+            <div style="text-align: center; font-weight: 800; color: var(--accent-deep); font-size: 20px;">&#8594;</div>
+            <div class="flow-node">
+              <div class="flow-node__tag">04 · Recap</div>
+              <div class="flow-node__title">Summary &amp; Email Draft</div>
+              <div class="flow-node__desc">Generates executive bullets, action items, &amp; 1-click follow-up email.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>useodally.com</span>
+          <span class="page-num">04 / 13</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SLIDE 05: PRODUCT DEMO (GUIDE SLIDE 05 — DASHBOARD UI MOCKUP)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="slide-frame" data-slide="4">
+      <section class="slide slide--soft">
+        <div class="slide-watermark">05</div>
+
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Product Demo</div>
+          <span class="badge badge--black">Live at useodally.com/dashboard</span>
+        </div>
+
+        <div class="slide-body" style="gap: 16px;">
+          <h2 class="slide-title" style="margin-bottom: 4px;">Product Demo</h2>
+
+          <div class="demo-browser">
+            <div class="demo-topbar">
+              <div class="demo-dots"><span></span><span></span><span></span></div>
+              <div class="demo-url">https://useodally.com/dashboard</div>
+              <div style="font-size: 11px; font-weight: 600; color: var(--ink);">Ezekiel Jeremiah &#9662;</div>
+            </div>
+            <div class="demo-shell">
+              <div class="demo-sidebar">
+                <div style="display: grid; gap: 4px;">
+                  <div style="font-weight: 800; font-size: 16px; padding: 4px 10px 12px; letter-spacing: -0.03em;">
+                    odally<span style="display:block; width:38px; height:2.5px; background:var(--accent); margin-top:2px;"></span>
+                  </div>
+                  <div class="demo-nav-item is-active">Overview</div>
+                  <div class="demo-nav-item">Calendar</div>
+                  <div class="demo-nav-item">Meetings</div>
+                  <div class="demo-nav-item">Presentations</div>
+                  <div class="demo-nav-item">Activity</div>
+                </div>
+                <div style="display: grid; gap: 2px; border-top: 1px solid var(--border); padding-top: 8px;">
+                  <div class="demo-nav-item">Settings</div>
+                  <div class="demo-nav-item" style="color: #b91c1c;">Log out</div>
+                </div>
+              </div>
+
+              <div class="demo-main">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <div style="font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--muted);">OVERVIEW</div>
+                    <div style="font-size: 20px; font-weight: 700; letter-spacing: -0.03em;">Good evening, Ezekiel</div>
+                  </div>
+                  <div style="display: flex; gap: 8px;">
+                    <span class="badge" style="font-size: 11px;">Refresh</span>
+                    <span class="badge badge--black" style="font-size: 11px;">+ Schedule Meeting</span>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+                  <div class="card card--soft" style="padding: 12px 14px;">
+                    <div style="font-size: 11px; color: var(--muted);">Upcoming</div>
+                    <div style="font-size: 24px; font-weight: 700; margin-top: 2px;">04</div>
+                  </div>
+                  <div class="card card--soft" style="padding: 12px 14px;">
+                    <div style="font-size: 11px; color: var(--muted);">Completed</div>
+                    <div style="font-size: 24px; font-weight: 700; margin-top: 2px;">18</div>
+                  </div>
+                  <div class="card card--soft" style="padding: 12px 14px;">
+                    <div style="font-size: 11px; color: var(--muted);">Scheduled Today</div>
+                    <div style="font-size: 24px; font-weight: 700; margin-top: 2px;">03</div>
+                  </div>
+                  <div class="card" style="padding: 12px 14px; border-color: var(--accent-border); background: var(--accent-soft);">
+                    <div style="font-size: 11px; color: var(--accent-deep); font-weight: 700;">Filler Latency</div>
+                    <div style="font-size: 24px; font-weight: 700; margin-top: 2px; color: var(--accent-deep);">~300ms</div>
+                  </div>
+                </div>
+
+                <div class="card" style="padding: 14px 16px; border-color: var(--accent-border);">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                      <div style="font-size: 10px; font-weight: 700; color: var(--accent-deep); letter-spacing: 0.08em;">NEXT UP · GOOGLE MEET</div>
+                      <div style="font-size: 15px; font-weight: 700; margin-top: 2px;">Q4 Product Walkthrough &amp; Partner Onboarding</div>
+                      <div style="font-size: 11.5px; color: var(--muted); margin-top: 2px;">Today, 2:00 PM · Material: Product Demo.mp4 + Briefing Notes</div>
+                    </div>
+                    <span class="badge badge--sky">Presenting &#8599;</span>
+                  </div>
+                </div>
+
+                <div style="border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; display: grid; gap: 8px; font-size: 12px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span><strong>Client Implementation Review</strong> · <span style="color: var(--muted);">Summary &amp; follow-up draft ready</span></span>
+                    <span class="badge badge--green" style="font-size: 10.5px; padding: 2px 8px;">Completed</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 8px;">
+                    <span><strong>Web Dev Curriculum Q&amp;A</strong> · <span style="color: var(--muted);">3 attendee questions answered via TTS</span></span>
+                    <span class="badge badge--green" style="font-size: 10.5px; padding: 2px 8px;">Completed</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>useodally.com</span>
+          <span class="page-num">05 / 13</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SLIDE 06: MARKET OPPORTUNITY (GUIDE SLIDE 06 — REAL NUMBERS!)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="slide-frame" data-slide="5">
+      <section class="slide">
+        <div class="slide-watermark">06</div>
+
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Market Opportunity</div>
+          <span class="badge badge--sky">Current vs. Projected Market Valuation</span>
+        </div>
+
+        <div class="slide-body" style="gap: 22px;">
+          <div>
+            <h2 class="slide-title">Market Opportunity</h2>
+            <p class="lead">
+              Meeting software and AI meeting assistants are compounding rapidly as distributed teams shift from passive video calls to automated workflows.
+            </p>
+          </div>
+
+          <div class="grid-3">
+            <div class="card card--accent card--chamfer">
+              <div class="card-kicker">Beachhead · AI Meeting Assistants</div>
+              <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px;">
+                <span class="big-stat accent-text">$21.5B</span>
+                <span style="font-size: 13px; font-weight: 700; color: var(--muted);">by 2033</span>
+              </div>
+              <p style="margin-bottom: 12px;">
+                <strong>Current (2025–2026):</strong> $1.4B – $4.3B<br />
+                <strong>Expected (2030):</strong> $11.8B+<br />
+                <strong>Growth Rate:</strong> <strong>22% – 29% CAGR</strong>
+              </p>
+              <span style="font-size: 11px; color: var(--muted);">Grand View Research / Precedence Research</span>
+            </div>
+
+            <div class="card card--soft card--chamfer">
+              <div class="card-kicker">Video Conferencing Software</div>
+              <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px;">
+                <span class="big-stat">$37.45B</span>
+                <span style="font-size: 13px; font-weight: 700; color: var(--muted);">by 2034</span>
+              </div>
+              <p style="margin-bottom: 12px;">
+                <strong>Current (2025–2026):</strong> $14.4B – $20.32B<br />
+                <strong>Expected (2033–2034):</strong> $24.6B – $37.45B<br />
+                <strong>Growth Rate:</strong> <strong>7.9% CAGR</strong>
+              </p>
+              <span style="font-size: 11px; color: var(--muted);">Fortune Business Insights / Grand View Research</span>
+            </div>
+
+            <div class="card card--soft card--chamfer">
+              <div class="card-kicker">Meeting Management Software</div>
+              <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px;">
+                <span class="big-stat">$10.1B+</span>
+                <span style="font-size: 13px; font-weight: 700; color: var(--muted);">by 2032</span>
+              </div>
+              <p style="margin-bottom: 12px;">
+                <strong>Current (2025–2026):</strong> $8.7B – $9.5B<br />
+                <strong>Expected (2030–2032):</strong> $10.12B – $15B+<br />
+                <strong>Growth Rate:</strong> <strong>9.8% – 10.6% CAGR</strong>
+              </p>
+              <span style="font-size: 11px; color: var(--muted);">Dataintelo / Verified Market Research</span>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap: 18px;">
+            <div class="card card--soft" style="padding: 16px 20px;">
+              <div class="card-kicker" style="margin-bottom: 4px;">Target Users</div>
+              <p style="color: var(--ink); font-weight: 600;">Founders, sales engineers, client success teams, educators, and distributed organizations across global time zones.</p>
+            </div>
+            <div class="card card--soft" style="padding: 16px 20px;">
+              <div class="card-kicker" style="margin-bottom: 4px;">Integrations</div>
+              <p style="color: var(--ink); font-weight: 600;">Google Calendar &amp; Google Meet live today; Zoom &amp; Microsoft Teams next in roadmap.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>useodally.com</span>
+          <span class="page-num">06 / 13</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SLIDE 07: BUSINESS MODEL (GUIDE SLIDE 07)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="slide-frame" data-slide="6">
+      <section class="slide">
+        <div class="slide-watermark">07</div>
+
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Business Model</div>
+          <span class="badge badge--sky">High-Margin SaaS Unit Economics</span>
+        </div>
+
+        <div class="slide-body" style="gap: 26px;">
+          <div>
+            <h2 class="slide-title">Business Model</h2>
+            <p class="lead">Freemium + Usage-Aligned Subscription. With DeepSeek-V3 + cached TTS, AI inference cost per full meeting is under <strong>$0.02</strong>—enabling strong gross margins.</p>
+          </div>
+
+          <div class="grid-3">
+            <div class="card card--soft card--chamfer" style="padding: 28px;">
+              <div class="card-kicker">Tier 01 · Wedge</div>
+              <h3 style="font-size: 24px;">Free Tier for Individuals</h3>
+              <div style="font-size: 28px; font-weight: 800; margin: 8px 0 12px;">$0 <span style="font-size: 13px; color: var(--muted); font-weight: 500;">/ month</span></div>
+              <p>Limited monthly autonomous meeting dispatches, talking-points briefings, and post-meeting summaries to drive viral PLG adoption.</p>
+            </div>
+
+            <div class="card card--accent card--chamfer" style="padding: 28px;">
+              <div class="card-kicker">Tier 02 · Core Growth</div>
+              <h3 style="font-size: 24px;">Pro Tier for Individuals</h3>
+              <div style="font-size: 28px; font-weight: 800; margin: 8px 0 12px; color: var(--accent-deep);">$24 <span style="font-size: 13px; color: var(--muted); font-weight: 500;">/ month</span></div>
+              <p>Extended live bot hours, HD S3 presentation video library, DOCX parsing, real-time voice &amp; chat Q&amp;A, keyword alerts, and 1-click follow-up drafts.</p>
+            </div>
+
+            <div class="card card--soft card--chamfer" style="padding: 28px;">
+              <div class="card-kicker">Tier 03 · Expansion</div>
+              <h3 style="font-size: 24px;">Team &amp; Enterprise</h3>
+              <div style="font-size: 28px; font-weight: 800; margin: 8px 0 12px;">$49+ <span style="font-size: 13px; color: var(--muted); font-weight: 500;">/ seat / mo</span></div>
+              <p>Shared team presentation decks, concurrent multi-meeting Playwright worker pools, execution audit logs, and custom compliance SLAs.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>useodally.com</span>
+          <span class="page-num">07 / 13</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SLIDE 08: COMPETITIVE ADVANTAGE (GUIDE SLIDE 08)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="slide-frame" data-slide="7">
+      <section class="slide">
+        <div class="slide-watermark">08</div>
+
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Competitive Advantage</div>
+          <span class="badge badge--green">Active Presence + Verifiable Data Isolation</span>
+        </div>
+
+        <div class="slide-body" style="gap: 24px;">
+          <h2 class="slide-title">Competitive Advantage</h2>
+
+          <div class="split-2" style="align-items: center;">
+            <ul class="sq-list">
+              <li>
+                <span class="sq-mark sq-mark--dark"></span>
+                <span>Traditional AI tools (Otter, Fireflies, Fathom) = <strong>passive recording while you still attend</strong>.</span>
+              </li>
+              <li>
+                <span class="sq-mark"></span>
+                <span><strong>Odally = active delegation + voice Q&amp;A + presentation delivery.</strong></span>
+              </li>
+              <li>
+                <span class="sq-mark"></span>
+                <span><strong>~300ms conversational bridging:</strong> pre-warmed MP3 fillers start speaking immediately while DeepSeek-V3 computes in parallel.</span>
+              </li>
+              <li>
+                <span class="sq-mark"></span>
+                <span>Interruption detection yields naturally (<em>"Sorry, go ahead!"</em>) so the bot never talks over attendees.</span>
+              </li>
+              <li>
+                <span class="sq-mark"></span>
+                <span><strong>Zero Calendar data leaks:</strong> Google Workspace metadata never leaves the app to third-party AI APIs.</span>
+              </li>
+            </ul>
+
+            <div class="card card--accent card--chamfer" style="padding: 26px; display: grid; gap: 14px;">
+              <div class="card-kicker">Capability Matrix</div>
+              <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; font-size: 13px; border-bottom: 1px solid var(--border); padding-bottom: 8px; font-weight: 700;">
+                <span>Feature</span>
+                <span style="color: var(--muted);">Note-Takers</span>
+                <span style="color: var(--accent-deep);">Odally</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; font-size: 13px;">
+                <span>Joins without you</span><span style="color: var(--muted);">Passive only</span><strong style="color: var(--emerald);">Active</strong>
+              </div>
+              <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; font-size: 13px;">
+                <span>Presents video / docs</span><span style="color: var(--muted);">No</span><strong style="color: var(--emerald);">Yes</strong>
+              </div>
+              <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; font-size: 13px;">
+                <span>Live Voice &amp; Chat Q&amp;A</span><span style="color: var(--muted);">No</span><strong style="color: var(--emerald);">Yes (~300ms)</strong>
+              </div>
+              <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; font-size: 13px;">
+                <span>Calendar Data Isolation</span><span style="color: var(--muted);">Mixed</span><strong style="color: var(--emerald);">Zero Sent to AI</strong>
+              </div>
+              <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; font-size: 13px;">
+                <span>1-Click Follow-Up Email</span><span style="color: var(--muted);">Notes only</span><strong style="color: var(--emerald);">Included</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>useodally.com</span>
+          <span class="page-num">08 / 13</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SLIDE 09: TRACTION & ENGINEERING PROOF (GUIDE SLIDE 09)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="slide-frame" data-slide="8">
+      <section class="slide">
+        <div class="slide-watermark">09</div>
+
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Traction</div>
+          <span class="badge badge--green">Built &amp; Deployed at useodally.com</span>
+        </div>
+
+        <div class="slide-body" style="gap: 26px;">
+          <h2 class="slide-title">Traction</h2>
+
+          <div class="grid-3">
+            <div class="card card--accent card--chamfer" style="padding: 30px 26px;">
+              <div class="card-kicker">Codebase Ready</div>
+              <div class="big-stat" style="margin: 6px 0 10px;">MVP Live</div>
+              <p>
+                <strong>31</strong> compiled Next.js 16.5.1 routes, <strong>6</strong> Prisma PostgreSQL models, S3 range-streaming media library (<code>206</code>), and DOCX/TXT parser deployed at <strong>useodally.com</strong>.
+              </p>
+            </div>
+
+            <div class="card card--soft card--chamfer" style="padding: 30px 26px;">
+              <div class="card-kicker">Validation &amp; Compliance</div>
+              <div class="big-stat accent-text" style="margin: 6px 0 10px;">E2E Tested</div>
+              <p>
+                Live Playwright Meet worker tested with pre-warmed TTS fillers, caption/chat Q&amp;A, and strict Google Workspace Limited Use data isolation.
+              </p>
+            </div>
+
+            <div class="card card--soft card--chamfer" style="padding: 30px 26px;">
+              <div class="card-kicker">Key Next Milestones</div>
+              <div class="big-stat" style="margin: 6px 0 10px;">100+ Beta</div>
+              <p>
+                Complete Google OAuth public verification, deploy autoscaling worker fleet + FFmpeg HD media pipeline, and open public onboarding.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>useodally.com</span>
+          <span class="page-num">09 / 13</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SLIDE 10: GO-TO-MARKET STRATEGY (GUIDE SLIDE 10)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="slide-frame" data-slide="9">
+      <section class="slide">
+        <div class="slide-watermark">10</div>
+
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Go-to-Market Strategy</div>
+          <span class="badge badge--sky">PLG + Direct B2B Distribution</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-2">
+            <div style="display: flex; flex-direction: column; justify-content: center; gap: 24px;">
+              <h2 class="slide-title">Go-to-Market Strategy</h2>
+              <ul class="sq-list">
+                <li>
+                  <span class="sq-mark"></span>
+                  <span><strong>Direct B2B outreach</strong> to SaaS demo teams, client-onboarding agencies, and technical educators.</span>
+                </li>
+                <li>
+                  <span class="sq-mark"></span>
+                  <span><strong>Short-form video demos</strong> (X, TikTok, LinkedIn) showing Odally joining a live Google Meet call and answering Q&amp;A autonomously.</span>
+                </li>
+                <li>
+                  <span class="sq-mark"></span>
+                  <span><strong>Built-in in-call viral loop:</strong> every attendee sees Odally's polite chat intro &amp; summary, driving organic signups back to <code>useodally.com</code>.</span>
+                </li>
+                <li>
+                  <span class="sq-mark"></span>
+                  <span><strong>Workspace ecosystem distribution:</strong> Google Workspace Marketplace listing + integrations for Zoom &amp; Teams.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="odally-beam" style="padding: 36px; display: flex; flex-direction: column; justify-content: center; gap: 14px;">
+              <div class="card" style="position: relative; z-index: 2; padding: 18px 20px;">
+                <div class="card-kicker">Distribution Flywheel</div>
+                <p><strong>1 User Dispatches Odally</strong> &#8594; 5–15 Meeting Attendees Witness Live AI Presentation &#8594; Organic Curiosity &amp; Signups at <strong>useodally.com</strong></p>
+              </div>
+              <div class="card" style="position: relative; z-index: 2; padding: 18px 20px;">
+                <div class="card-kicker">Target First 12 Months</div>
+                <p>Onboard <strong>1,000+ active users</strong> &amp; convert high-frequency demo teams to Pro / Team subscriptions.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>useodally.com</span>
+          <span class="page-num">10 / 13</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SLIDE 11: TEAM (GUIDE SLIDE 11)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="slide-frame" data-slide="10">
+      <section class="slide">
+        <div class="slide-watermark">11</div>
+
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Team</div>
+          <span class="badge">Founder-Led Engineering Execution</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-2">
+            <div style="display: flex; flex-direction: column; justify-content: center; gap: 20px;">
+              <h2 class="slide-title">Team</h2>
+
+              <div class="card card--soft" style="padding: 28px; border-radius: 18px;">
+                <div style="font-size: 36px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.08;">
+                  Ezekiel<br />Jeremiah
+                </div>
+                <div style="font-size: 16px; color: var(--accent-deep); font-weight: 600; margin-top: 10px;">
+                  Technical Founder
+                </div>
+                <p style="margin-top: 14px; font-size: 14.5px;">
+                  Architected and built Odally end-to-end: Next.js 16.5 web platform, Prisma/PostgreSQL data layer, Inngest orchestration, S3 media streaming, Playwright Meet worker + TTS engine, and privacy-isolated AI pipeline.
+                </p>
+              </div>
+
+              <div class="card card--soft" style="padding: 14px 20px; border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--ink-soft);">
+                iamezekieljeremiah@gmail.com &nbsp;·&nbsp; https://useodally.com
+              </div>
+            </div>
+
+            <div class="odally-beam" style="padding: 36px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px;">
+              <div style="position: relative; z-index: 2; width: 92px; height: 92px; border-radius: 22px; background: #ffffff; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; box-shadow: 0 20px 44px rgba(56, 198, 236, 0.25);">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="78 214 82 86" width="52" height="52" aria-label="Odally Icon">
+                  <path fill="#000" fill-rule="evenodd" d="M 113,219 112,220 109,220 103,223 101,223 95,228 94,228 87,236 83,244 83,247 82,248 82,251 81,252 81,263 82,264 82,268 83,269 83,272 86,278 91,284 91,285 93,286 98,291 102,293 104,293 107,295 110,295 111,296 126,296 127,295 129,295 130,294 135,293 137,291 141,289 149,281 149,280 151,278 151,276 153,274 153,271 155,268 155,264 156,263 156,252 155,251 155,248 154,247 153,242 150,236 142,227 141,227 136,223 134,223 131,221 128,221 124,219 Z M 113,235 124,235 128,237 134,243 134,244 137,248 137,252 138,253 138,263 137,264 137,267 135,271 133,273 133,274 130,277 124,280 113,280 112,279 110,279 103,273 99,265 99,251 100,250 100,248 102,244 109,237 Z" />
+                </svg>
+              </div>
+              <div style="position: relative; z-index: 2;">
+                <div style="font-size: 18px; font-weight: 700;">Built to Ship Fast</div>
+                <div style="font-size: 14px; color: var(--ink-soft); max-width: 300px; margin-top: 6px;">
+                  Full working product already shipped solo—grant capital converts directly into worker scale &amp; user growth.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>useodally.com</span>
+          <span class="page-num">11 / 13</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SLIDE 12: ASK / CTA (GUIDE SLIDE 12)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="slide-frame" data-slide="11">
+      <section class="slide">
+        <div class="slide-watermark">12</div>
+
+        <div class="slide-header">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Ask / CTA</div>
+          <span class="badge badge--black">Grant &amp; Accelerator Partnership</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-2">
+            <div style="display: flex; flex-direction: column; justify-content: center; gap: 24px;">
+              <h2 class="slide-title">Ask / CTA</h2>
+              <ul class="sq-list">
+                <li>
+                  <span class="sq-mark"></span>
+                  <span>Partnering with grant organizations, incubators, and teams to help founders, educators, and operators reclaim hours lost to repetitive meetings via <strong>Odally</strong>.</span>
+                </li>
+                <li>
+                  <span class="sq-mark"></span>
+                  <span><strong>Invite to book a live demo</strong> at <span class="accent-text" style="font-weight: 700;">useodally.com</span>.</span>
+                </li>
+                <li>
+                  <span class="sq-mark"></span>
+                  <span><strong>Grant / Funding Ask: $50k – $200k</strong> to scale containerized Playwright workers, FFmpeg HD virtual media injection, Zoom/Teams adapters, and beta compute credits.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="odally-beam beam-dark" style="padding: 36px; display: flex; flex-direction: column; justify-content: space-between;">
+              <div style="position: relative; z-index: 2;">
+                <span class="badge" style="background: rgba(56,198,236,0.16); border-color: rgba(56,198,236,0.4); color: #38c6ec;">Use of Grant Funds</span>
+              </div>
+              <div style="position: relative; z-index: 2; display: grid; gap: 12px;">
+                <div style="padding: 14px 16px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);">
+                  <strong style="color: #38c6ec;">45% · Worker &amp; Media Infrastructure</strong>
+                  <div style="font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 3px;">Autoscaling headless Chromium containers + FFmpeg virtual camera/mic pipeline</div>
+                </div>
+                <div style="padding: 14px 16px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);">
+                  <strong style="color: #38c6ec;">30% · Multi-Platform &amp; Voice AI</strong>
+                  <div style="font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 3px;">Zoom &amp; Microsoft Teams adapters + streaming low-latency TTS voices</div>
+                </div>
+                <div style="padding: 14px 16px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);">
+                  <strong style="color: #38c6ec;">25% · Verification &amp; Beta Growth</strong>
+                  <div style="font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 3px;">Google Workspace trust compliance &amp; subsidized credits for early users</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>useodally.com</span>
+          <span class="page-num">12 / 13</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SLIDE 13: CLOSING (GUIDE SLIDE 13)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="slide-frame" data-slide="12">
+      <section class="slide odally-beam" style="border: 0; border-radius: 0;">
+        <div class="slide-watermark">13</div>
+
+        <div class="slide-header">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="70 210 350 115" width="144" height="48" aria-label="Odally">
+            <path fill="#000" fill-rule="evenodd" d="M 403,276 402,277 400,277 398,278 395,282 395,290 396,292 399,295 401,296 408,296 410,295 413,292 414,290 414,282 411,278 409,277 407,277 406,276 Z M 394,249 376,249 374,253 374,255 368,266 368,268 365,272 362,269 362,267 360,265 352,249 334,249 356,288 344,312 342,314 340,319 358,319 363,308 365,306 365,304 367,302 367,300 369,298 378,279 380,277 Z M 230,253 230,254 226,258 224,262 224,264 223,265 223,279 227,287 233,293 237,295 239,295 240,296 250,296 251,295 253,295 257,293 260,290 261,291 261,295 276,295 276,249 261,249 261,252 260,253 258,251 254,249 252,249 251,248 240,248 239,249 236,249 234,251 Z M 246,261 254,261 256,262 260,266 261,268 261,276 259,278 259,279 254,283 247,283 243,281 241,279 239,275 239,269 240,268 240,266 244,262 Z M 315,217 315,295 330,295 330,217 Z M 288,217 288,295 303,295 303,217 Z M 214,217 200,217 199,218 199,252 198,253 196,251 192,249 190,249 189,248 178,248 177,249 174,249 172,251 171,251 165,257 165,258 163,260 162,262 162,264 161,265 161,278 162,279 162,282 163,284 165,286 165,287 171,293 175,295 177,295 178,296 189,296 195,293 198,290 199,291 199,295 214,295 Z M 184,261 192,261 194,262 198,266 199,268 199,276 198,278 192,283 185,283 181,281 179,279 177,275 177,269 179,265 182,262 Z" />
+            <path fill="#000" fill-rule="evenodd" d="M 113,219 112,220 109,220 103,223 101,223 95,228 94,228 87,236 83,244 83,247 82,248 82,251 81,252 81,263 82,264 82,268 83,269 83,272 86,278 91,284 91,285 93,286 98,291 102,293 104,293 107,295 110,295 111,296 126,296 127,295 129,295 130,294 135,293 137,291 141,289 149,281 149,280 151,278 151,276 153,274 153,271 155,268 155,264 156,263 156,252 155,251 155,248 154,247 153,242 150,236 142,227 141,227 136,223 134,223 131,221 128,221 124,219 Z M 113,235 124,235 128,237 134,243 134,244 137,248 137,252 138,253 138,263 137,264 137,267 135,271 133,273 133,274 130,277 124,280 113,280 112,279 110,279 103,273 99,265 99,251 100,250 100,248 102,244 109,237 Z" />
+            <path fill="#38c6ec" fill-rule="evenodd" d="M 170,302 170,313 329,313 329,302 Z" />
+          </svg>
+          <span class="badge badge--sky">Thank You</span>
+        </div>
+
+        <div class="slide-body" style="justify-content: flex-end; padding-bottom: 42px; gap: 18px;">
+          <h1 class="hero-title" style="font-size: 62px;">
+            Let your meetings<br />
+            <span class="accent-text">run themselves.</span>
+          </h1>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 20px; font-weight: 600;">
+            <span>&#9993; iamezekieljeremiah@gmail.com</span>
+            <span style="color: var(--accent-deep);">·</span>
+            <span>https://useodally.com</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Odally · Grant Pitch Deck</span>
+          <span class="page-num">13 / 13</span>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const frames = Array.from(document.querySelectorAll('.slide-frame'));
+      const counter = document.getElementById('slideCounter');
+      const jumpSelect = document.getElementById('slideJump');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const modeToggle = document.getElementById('modeToggle');
+      const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+      const downloadHtmlBtn = document.getElementById('downloadHtmlBtn');
+      const toast = document.getElementById('toast');
+
+      let currentIndex = 0;
+      let presentMode = false;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 3800);
+      }
+
+      function updateScale() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const maxW = Math.max(320, vw - 48);
+        let scale = Math.min(1, maxW / 1280);
+        if (presentMode) {
+          const maxH = Math.max(240, vh - 96);
+          scale = Math.min(maxW / 1280, maxH / 720, 1.25);
+        }
+        document.documentElement.style.setProperty('--slide-scale', scale.toFixed(4));
+      }
+
+      function setActiveSlide(index, scrollIntoView) {
+        currentIndex = Math.max(0, Math.min(frames.length - 1, index));
+        frames.forEach((f, i) => f.classList.toggle('is-active', i === currentIndex));
+        counter.textContent = `${currentIndex + 1} / ${frames.length}`;
+        jumpSelect.value = String(currentIndex);
+        if (!presentMode && scrollIntoView) {
+          frames[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function togglePresentMode(forceState) {
+        presentMode = typeof forceState === 'boolean' ? forceState : !presentMode;
+        document.body.classList.toggle('present-mode', presentMode);
+        modeToggle.textContent = presentMode ? 'All Slides' : 'Present Mode';
+        updateScale();
+        setActiveSlide(currentIndex, false);
+      }
+
+      prevBtn.addEventListener('click', () => setActiveSlide(currentIndex - 1, true));
+      nextBtn.addEventListener('click', () => setActiveSlide(currentIndex + 1, true));
+      jumpSelect.addEventListener('change', (e) => setActiveSlide(Number(e.target.value), true));
+      modeToggle.addEventListener('click', () => togglePresentMode());
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          if (presentMode) e.preventDefault();
+          setActiveSlide(currentIndex + 1, true);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          if (presentMode) e.preventDefault();
+          setActiveSlide(currentIndex - 1, true);
+        } else if (e.key === 'Escape' && presentMode) {
+          togglePresentMode(false);
+        }
+      });
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (presentMode) return;
+          for (const entry of entries) {
+            if (entry.isIntersecting && entry.intersectionRatio > 0.55) {
+              const idx = Number(entry.target.getAttribute('data-slide') || 0);
+              currentIndex = idx;
+              counter.textContent = `${idx + 1} / ${frames.length}`;
+              jumpSelect.value = String(idx);
+            }
+          }
+        },
+        { threshold: [0.55] }
+      );
+      frames.forEach((f) => observer.observe(f));
+
+      downloadPdfBtn.addEventListener('click', () => {
+        const wasPresent = presentMode;
+        if (wasPresent) togglePresentMode(false);
+        showToast('Choose "Save as PDF" and enable Background Graphics for 13 crisp 16:9 pages.');
+        setTimeout(() => {
+          window.print();
+          if (wasPresent) togglePresentMode(true);
+        }, 120);
+      });
+
+      downloadHtmlBtn.addEventListener('click', () => {
+        const clone = document.documentElement.cloneNode(true);
+        clone.removeAttribute('style');
+        clone.querySelectorAll('.slide-frame').forEach((el, idx) => {
+          el.classList.toggle('is-active', idx === 0);
+        });
+        clone.querySelector('body')?.classList.remove('present-mode');
+        const toastEl = clone.querySelector('#toast');
+        if (toastEl) {
+          toastEl.textContent = '';
+          toastEl.classList.remove('is-visible');
+        }
+        const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'odally-grant-pitch-deck.html';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Downloaded odally-grant-pitch-deck.html');
+      });
+
+      window.addEventListener('resize', updateScale);
+      updateScale();
+    })();
+  </script>
+</body>
+</html>

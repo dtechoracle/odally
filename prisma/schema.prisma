@@ -8,33 +8,37 @@ generator client {
 }
 
 model User {
-  id            String    @id @default(uuid())
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  image         String?
-  timezone      String    @default("UTC")
-  createdAt     DateTime  @default(now())
+  id               String    @id @default(uuid())
+  name             String?
+  email            String?   @unique
+  emailVerified    DateTime?
+  image            String?
+  timezone         String    @default("UTC")
+  creditBalance    Int       @default(60)
+  totalCreditsUsed Int       @default(0)
+  createdAt        DateTime  @default(now())
 
-  accounts Account[]
-  sessions Session[]
-  videos   Video[]
-  meetings ScheduledMeeting[]
+  accounts           Account[]
+  sessions           Session[]
+  videos             Video[]
+  meetings           ScheduledMeeting[]
+  creditTransactions CreditTransaction[]
+  paymentOrders      PaymentOrder[]
 }
 
 model Account {
-  id                 String  @id @default(cuid())
-  userId             String
-  type               String
-  provider           String
-  providerAccountId  String
-  refresh_token      String?  @db.Text
-  access_token       String?  @db.Text
-  expires_at         Int?
-  token_type         String?
-  scope              String?
-  id_token           String?  @db.Text
-  session_state      String?
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -48,7 +52,6 @@ model Session {
   expires      DateTime
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
-
 
 model Video {
   id                String   @id @default(uuid())
@@ -64,7 +67,7 @@ model Video {
   storageKey        String
   thumbnailKey      String
   thumbnailUrl      String?
-  status            String   // "uploading", "processing", "ready", "failed"
+  status            String // "uploading", "processing", "ready", "failed"
   url               String?
   uploadedAt        DateTime @default(now())
 
@@ -83,18 +86,24 @@ model ScheduledMeeting {
   status      String   @default("scheduled")
 
   // Material & Instructions fed to the AI
-  materialType      String?  @default("video") // "video" | "document" | "notes" | "none"
-  documentUrl       String?
-  documentName      String?
-  talkingPoints     String?  @db.Text
-  introMessage      String?  @db.Text
-  keywordAlerts     String?  // comma-separated names/keywords to watch for
+  materialType  String? @default("video") // "video" | "document" | "notes" | "none"
+  documentUrl   String?
+  documentName  String?
+  talkingPoints String? @db.Text
+  introMessage  String? @db.Text
+  keywordAlerts String? // comma-separated names/keywords to watch for
+
+  // Usage & Billing telemetry
+  startedAt       DateTime?
+  completedAt     DateTime?
+  durationMinutes Int?
+  creditsCharged  Int       @default(0)
 
   // Post-meeting intelligence
-  summary           String?  @db.Text
-  mentions          String?  @db.Text
-  attendeeQuestions String?  @db.Text
-  followUpDraft     String?  @db.Text
+  summary           String? @db.Text
+  mentions          String? @db.Text
+  attendeeQuestions String? @db.Text
+  followUpDraft     String? @db.Text
 
   // Settings stored as JSON to avoid excessive columns
   settings Json
@@ -106,6 +115,41 @@ model ScheduledMeeting {
   video Video? @relation(fields: [videoId], references: [id], onDelete: SetNull)
 
   executionLog ExecutionLog?
+}
+
+model CreditTransaction {
+  id           String   @id @default(uuid())
+  userId       String
+  amount       Int // positive for grant/topup, negative for usage deduction
+  balanceAfter Int
+  type         String // "signup_bonus" | "topup" | "meeting_attendance" | "ai_summary" | "refund"
+  description  String
+  meetingId    String?
+  paymentRef   String?
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model PaymentOrder {
+  id             String    @id @default(uuid())
+  userId         String
+  provider       String // "stripe" | "paystack"
+  reference      String    @unique
+  packId         String
+  credits        Int
+  amountUsdCents Int
+  currency       String
+  amountPaid     Int
+  status         String    @default("pending") // "pending" | "completed" | "failed"
+  createdAt      DateTime  @default(now())
+  completedAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model ExecutionLog {
@@ -128,7 +172,7 @@ model ExecutionEvent {
   timestamp DateTime @default(now())
   event     String
   details   String?
-  type      String   // "info", "success", "warning", "error"
+  type      String // "info", "success", "warning", "error"
 
   log ExecutionLog @relation(fields: [logId], references: [id], onDelete: Cascade)
 }

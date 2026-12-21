@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { CREDITS_PER_MINUTE, deductCredits } from "@/lib/credits";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> | { id: string } }) {
   try {
@@ -103,7 +104,26 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     // Emergency Leave / Stop Agent action
     if (action === "leave") {
+      const completedAt = new Date();
       dataToUpdate.status = "completed";
+      dataToUpdate.completedAt = completedAt;
+
+      if (!meeting.creditsCharged && meeting.startedAt) {
+        const durationMinutes = Math.max(
+          1,
+          Math.ceil((completedAt.getTime() - new Date(meeting.startedAt).getTime()) / 60_000)
+        );
+        const deduction = await deductCredits({
+          userId: meeting.userId,
+          amount: durationMinutes * CREDITS_PER_MINUTE,
+          type: "meeting_attendance",
+          description: `Live agent attendance (${durationMinutes} min · ended early)`,
+          meetingId: id,
+        });
+        dataToUpdate.durationMinutes = durationMinutes;
+        dataToUpdate.creditsCharged = deduction.charged;
+      }
+
       // Try to notify the worker to disconnect immediately
       try {
         const workerUrl = process.env.PLAYWRIGHT_WORKER_URL || "http://localhost:8080";

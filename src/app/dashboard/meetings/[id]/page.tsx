@@ -110,7 +110,15 @@ function MeetingDetailContent() {
         method: "POST",
       });
       if (res.ok) {
+        window.dispatchEvent(new Event("odally:credits-updated"));
         fetchMeeting();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 402 || data.code === "INSUFFICIENT_CREDITS") {
+          if (confirm(`${data.error || "Insufficient credits for AI summary."} Open Billing & Credits to top up?`)) {
+            router.push("/dashboard/billing");
+          }
+        }
       }
     } catch (e) {
       console.error(e);
@@ -130,6 +138,7 @@ function MeetingDetailContent() {
         body: JSON.stringify({ action: "leave" }),
       });
       if (res.ok) {
+        window.dispatchEvent(new Event("odally:credits-updated"));
         // Auto-generate summary upon leaving
         await handleGenerateSummary();
         fetchMeeting();
@@ -274,6 +283,16 @@ function MeetingDetailContent() {
               <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{meeting.title}</h1>
               <p className="text-xs text-slate-500 mt-0.5">
                 {formatDate(meeting.scheduledAt)} <span>·</span> {formatTime(meeting.scheduledAt)} ({meeting.timezone})
+                {typeof meeting.durationMinutes === "number" && (
+                  <>
+                    {" "}<span>·</span> {meeting.durationMinutes} min
+                  </>
+                )}
+                {typeof meeting.creditsCharged === "number" && meeting.creditsCharged > 0 && (
+                  <>
+                    {" "}<span>·</span> {meeting.creditsCharged} credits used
+                  </>
+                )}
               </p>
             </div>
           </div>

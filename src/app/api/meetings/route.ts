@@ -3,6 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { inngest } from "@/lib/inngest";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { MIN_CREDITS_TO_SCHEDULE, requireCredits } from "@/lib/credits";
 
 const prisma = new PrismaClient();
 
@@ -45,6 +46,18 @@ export async function POST(request: Request) {
     const user = await prisma.user.findUnique({ where: { email: session.user.email } });
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const userId = user.id;
+
+    const creditCheck = await requireCredits(userId, MIN_CREDITS_TO_SCHEDULE);
+    if (!creditCheck.ok) {
+      return NextResponse.json(
+        {
+          error: "Insufficient credits. Top up your balance to schedule Odally.",
+          code: "INSUFFICIENT_CREDITS",
+          balance: creditCheck.balance,
+        },
+        { status: 402 }
+      );
+    }
 
     const body = await request.json();
     const {
