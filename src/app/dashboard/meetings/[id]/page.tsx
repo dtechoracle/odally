@@ -272,31 +272,37 @@ function MeetingDetailContent() {
     <DashboardShell>
       <div className="meeting-detail-page space-y-6 max-w-6xl mx-auto pb-12">
         {/* Top Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200">
-          <div className="flex items-center gap-3">
-            <Link href="/dashboard/meetings">
-              <Button variant="ghost" size="sm" className="h-9 px-2.5">
-                <ArrowLeft className="h-4 w-4 mr-1" /> Meetings
+        <div className="flex flex-col gap-3 pb-4 border-b border-slate-200 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
+          <div className="flex items-start gap-2 min-w-0 sm:gap-3">
+            <Link href="/dashboard/meetings" className="shrink-0">
+              <Button variant="ghost" size="sm" className="h-9 px-2 sm:px-2.5">
+                <ArrowLeft className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Meetings</span>
               </Button>
             </Link>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{meeting.title}</h1>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {formatDate(meeting.scheduledAt)} <span>·</span> {formatTime(meeting.scheduledAt)} ({meeting.timezone})
+            <div className="min-w-0">
+              <h1 className="text-xl! font-bold text-slate-900 tracking-tight leading-tight break-words sm:text-2xl!">
+                {meeting.title}
+              </h1>
+              <p className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <span>{formatDate(meeting.scheduledAt)}</span>
+                <span className="text-slate-300">·</span>
+                <span>{formatTime(meeting.scheduledAt)} ({meeting.timezone})</span>
                 {typeof meeting.durationMinutes === "number" && (
                   <>
-                    {" "}<span>·</span> {meeting.durationMinutes} min
+                    <span className="text-slate-300">·</span>
+                    <span>{meeting.durationMinutes} min</span>
                   </>
                 )}
                 {typeof meeting.creditsCharged === "number" && meeting.creditsCharged > 0 && (
                   <>
-                    {" "}<span>·</span> {meeting.creditsCharged} credits used
+                    <span className="text-slate-300">·</span>
+                    <span>{meeting.creditsCharged} credits used</span>
                   </>
                 )}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             {isLive && (
               <Button
                 variant="destructive"
@@ -306,7 +312,12 @@ function MeetingDetailContent() {
                 className="h-9 gap-1.5 shadow-sm"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                {isLeaving ? "Disconnecting..." : "Disconnect Agent (Leave)"}
+                {isLeaving ? "Disconnecting..." : (
+                  <>
+                    <span className="sm:hidden">Leave</span>
+                    <span className="hidden sm:inline">Disconnect Agent (Leave)</span>
+                  </>
+                )}
               </Button>
             )}
             <Badge
@@ -328,12 +339,12 @@ function MeetingDetailContent() {
           {/* Main Column */}
           <div className="lg:col-span-2 space-y-4">
             {/* Quick Accordion Toolbar */}
-            <div className="flex items-center justify-between px-1 py-0.5">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <div className="flex items-center justify-between gap-2 px-1 py-0.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                   Session Intelligence & Briefing
                 </span>
-                <Badge variant="neutral" className="text-[10px] font-medium text-slate-500 bg-slate-100">
+                <Badge variant="neutral" className="hidden sm:inline-flex text-[10px] font-medium text-slate-500 bg-slate-100">
                   Collapsible sections
                 </Badge>
               </div>
