@@ -7,7 +7,6 @@ import React, { Suspense, useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
-  ArrowLeft,
   Video as VideoIcon,
   FileText,
   Sparkles,
@@ -272,73 +271,65 @@ function MeetingDetailContent() {
     <DashboardShell>
       <div className="meeting-detail-page space-y-6 max-w-6xl mx-auto pb-12">
         {/* Top Header */}
-        <div className="pb-4 border-b border-slate-200">
-          <Link href="/dashboard/meetings" className="inline-flex">
-            <Button variant="ghost" size="sm" className="-ml-1 h-8 px-2 text-slate-500 hover:text-slate-900">
-              <ArrowLeft className="h-4 w-4 mr-1" /> Meetings
-            </Button>
-          </Link>
-
-          <div className="mt-3 flex flex-col items-center gap-3 text-center sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:text-left">
-            <div className="min-w-0">
-              <h1 className="text-xl! font-bold text-slate-900 tracking-tight leading-tight break-words sm:text-2xl!">
-                {meeting.title}
-              </h1>
-              <p className="text-xs text-slate-500 mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 sm:justify-start">
-                <span>{formatDate(meeting.scheduledAt)}</span>
-                <span className="text-slate-300">·</span>
-                <span>{formatTime(meeting.scheduledAt)} ({meeting.timezone})</span>
-                {typeof meeting.durationMinutes === "number" && (
-                  <>
-                    <span className="text-slate-300">·</span>
-                    <span>{meeting.durationMinutes} min</span>
-                  </>
-                )}
-                {typeof meeting.creditsCharged === "number" && meeting.creditsCharged > 0 && (
-                  <>
-                    <span className="text-slate-300">·</span>
-                    <span>{meeting.creditsCharged} credits used</span>
-                  </>
-                )}
-              </p>
-            </div>
-            <div className="flex items-center justify-center gap-2 sm:shrink-0 sm:justify-end sm:gap-2.5">
-              {isLive && (
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={handleLeaveMeeting}
-                  disabled={isLeaving}
-                  className="h-9 gap-1.5 shadow-sm"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  {isLeaving ? "Disconnecting..." : (
-                    <>
-                      <span className="sm:hidden">Leave</span>
-                      <span className="hidden sm:inline">Disconnect Agent (Leave)</span>
-                    </>
-                  )}
-                </Button>
+        <div className="flex flex-col gap-3 pb-4 border-b border-slate-200 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+          <div className="min-w-0">
+            <h1 className="text-xl! font-bold text-slate-900 tracking-tight leading-tight break-words sm:text-2xl!">
+              {meeting.title}
+            </h1>
+            <p className="text-xs text-slate-500 mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <span>{formatDate(meeting.scheduledAt)}</span>
+              <span className="text-slate-300">·</span>
+              <span>{formatTime(meeting.scheduledAt)} ({meeting.timezone})</span>
+              {typeof meeting.durationMinutes === "number" && (
+                <>
+                  <span className="text-slate-300">·</span>
+                  <span>{meeting.durationMinutes} min</span>
+                </>
               )}
-              <Badge
-                className={cn(
-                  "gap-1.5 whitespace-nowrap",
-                  meeting.status === "failed"
-                    ? "bg-red-50 text-red-700 border-red-200"
-                    : meeting.status === "completed"
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                    : "bg-sky-50 text-sky-700 border-sky-200"
-                )}
+              {typeof meeting.creditsCharged === "number" && meeting.creditsCharged > 0 && (
+                <>
+                  <span className="text-slate-300">·</span>
+                  <span>{meeting.creditsCharged} credits used</span>
+                </>
+              )}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 sm:shrink-0 sm:gap-2.5">
+            {isLive && (
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleLeaveMeeting}
+                disabled={isLeaving}
+                className="h-9 gap-1.5 shadow-sm"
               >
-                <span
-                  className={cn(
-                    "inline-block h-1.5 w-1.5 rounded-full bg-current",
-                    isLive && "animate-pulse"
-                  )}
-                />
-                {status}
-              </Badge>
-            </div>
+                <LogOut className="h-3.5 w-3.5" />
+                {isLeaving ? "Disconnecting..." : (
+                  <>
+                    <span className="sm:hidden">Leave</span>
+                    <span className="hidden sm:inline">Disconnect Agent (Leave)</span>
+                  </>
+                )}
+              </Button>
+            )}
+            <span
+              className={cn(
+                "inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold ring-1 ring-inset",
+                meeting.status === "failed"
+                  ? "border-red-100 bg-red-50 text-red-700 ring-red-100"
+                  : meeting.status === "completed"
+                  ? "border-emerald-100 bg-emerald-50 text-emerald-700 ring-emerald-100"
+                  : "border-sky-100 bg-sky-50 text-sky-700 ring-sky-100"
+              )}
+            >
+              <span className="relative flex h-2 w-2">
+                {isLive && (
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-60" />
+                )}
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-current" />
+              </span>
+              {status}
+            </span>
           </div>
         </div>
 
