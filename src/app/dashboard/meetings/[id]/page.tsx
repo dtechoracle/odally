@@ -272,18 +272,19 @@ function MeetingDetailContent() {
     <DashboardShell>
       <div className="meeting-detail-page space-y-6 max-w-6xl mx-auto pb-12">
         {/* Top Header */}
-        <div className="flex flex-col gap-3 pb-4 border-b border-slate-200 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
-          <div className="flex items-start gap-2 min-w-0 sm:gap-3">
-            <Link href="/dashboard/meetings" className="shrink-0">
-              <Button variant="ghost" size="sm" className="h-9 px-2 sm:px-2.5">
-                <ArrowLeft className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Meetings</span>
-              </Button>
-            </Link>
+        <div className="pb-4 border-b border-slate-200">
+          <Link href="/dashboard/meetings" className="inline-flex">
+            <Button variant="ghost" size="sm" className="-ml-1 h-8 px-2 text-slate-500 hover:text-slate-900">
+              <ArrowLeft className="h-4 w-4 mr-1" /> Meetings
+            </Button>
+          </Link>
+
+          <div className="mt-3 flex flex-col items-center gap-3 text-center sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:text-left">
             <div className="min-w-0">
               <h1 className="text-xl! font-bold text-slate-900 tracking-tight leading-tight break-words sm:text-2xl!">
                 {meeting.title}
               </h1>
-              <p className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <p className="text-xs text-slate-500 mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 sm:justify-start">
                 <span>{formatDate(meeting.scheduledAt)}</span>
                 <span className="text-slate-300">·</span>
                 <span>{formatTime(meeting.scheduledAt)} ({meeting.timezone})</span>
@@ -301,37 +302,43 @@ function MeetingDetailContent() {
                 )}
               </p>
             </div>
-          </div>
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {isLive && (
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={handleLeaveMeeting}
-                disabled={isLeaving}
-                className="h-9 gap-1.5 shadow-sm"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                {isLeaving ? "Disconnecting..." : (
-                  <>
-                    <span className="sm:hidden">Leave</span>
-                    <span className="hidden sm:inline">Disconnect Agent (Leave)</span>
-                  </>
+            <div className="flex items-center justify-center gap-2 sm:shrink-0 sm:justify-end sm:gap-2.5">
+              {isLive && (
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={handleLeaveMeeting}
+                  disabled={isLeaving}
+                  className="h-9 gap-1.5 shadow-sm"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  {isLeaving ? "Disconnecting..." : (
+                    <>
+                      <span className="sm:hidden">Leave</span>
+                      <span className="hidden sm:inline">Disconnect Agent (Leave)</span>
+                    </>
+                  )}
+                </Button>
+              )}
+              <Badge
+                className={cn(
+                  "gap-1.5 whitespace-nowrap",
+                  meeting.status === "failed"
+                    ? "bg-red-50 text-red-700 border-red-200"
+                    : meeting.status === "completed"
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-sky-50 text-sky-700 border-sky-200"
                 )}
-              </Button>
-            )}
-            <Badge
-              className={
-                meeting.status === "failed"
-                  ? "bg-red-50 text-red-700 border-red-200"
-                  : meeting.status === "completed"
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                  : "bg-sky-50 text-sky-700 border-sky-200"
-              }
-            >
-              <span className="app-status-dot mr-1" />
-              {status}
-            </Badge>
+              >
+                <span
+                  className={cn(
+                    "inline-block h-1.5 w-1.5 rounded-full bg-current",
+                    isLive && "animate-pulse"
+                  )}
+                />
+                {status}
+              </Badge>
+            </div>
           </div>
         </div>
 
@@ -679,11 +686,11 @@ function MeetingDetailContent() {
                         <Send className="h-4 w-4" />
                       </div>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <CardTitle className="text-base font-semibold text-slate-900">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <CardTitle className="text-base font-semibold text-slate-900 truncate">
                             One-Click Follow-Up Email
                           </CardTitle>
-                          <Badge variant="outline" className="text-[11px] font-normal text-emerald-700 bg-emerald-50/70 border-emerald-200">
+                          <Badge variant="outline" className="shrink-0 whitespace-nowrap text-[11px] font-normal text-emerald-700 bg-emerald-50/70 border-emerald-200">
                             Ready to send
                           </Badge>
                         </div>
@@ -742,11 +749,11 @@ function MeetingDetailContent() {
                       <FileText className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <CardTitle className="text-base font-semibold text-slate-900">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <CardTitle className="text-base font-semibold text-slate-900 truncate">
                           Agent Brief & Materials Fed
                         </CardTitle>
-                        <Badge variant="outline" className="text-[11px] font-normal text-slate-600 bg-slate-50 border-slate-200">
+                        <Badge variant="outline" className="shrink-0 whitespace-nowrap text-[11px] font-normal text-slate-600 bg-slate-50 border-slate-200">
                           {meeting.videoId ? "Video presentation" : meeting.documentName ? "Document attached" : "Notes & Brief"}
                         </Badge>
                       </div>
