@@ -135,7 +135,7 @@ export function wordmark(count: number, font: string) {
 }
 
 /** Any word, scattered into particles and auto-fitted to the canvas width. */
-export function word(count: number, text: string, font: string, size = 450) {
+export function word(count: number, text: string, font: string, size = 600) {
   return fromCanvas(count, (ctx) => {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
