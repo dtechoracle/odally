@@ -686,7 +686,7 @@ export function LandingSections() {
             <span className="odally-serif italic font-normal text-[#159fc5]">to sit through.</span>
           </h2>
 
-          <div data-reveal className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2">
             {USE_CASES.map((u) => (
               <div
                 key={u.t}
@@ -1055,7 +1055,7 @@ function StackStep({
     tone === "dark" ? "text-[#9a9a9a]" : tone === "accent" ? "text-black/70" : "text-[#5f6b6f]";
 
   return (
-    <div className="lg:sticky" style={{ top: `${96 + index * 22}px` }}>
+    <div className="sticky" style={{ top: `${84 + index * 18}px` }}>
       <div className="grid overflow-hidden rounded-[32px] border border-[#ededed] bg-white shadow-[0_30px_80px_-50px_rgba(2,72,105,0.5)] lg:grid-cols-2">
         <div className={cn("flex flex-col justify-between gap-10 p-9 sm:p-12", block)}>
           <span className={cn("odally-serif text-[80px] leading-[0.8] sm:text-[128px]", numColor)}>{n}</span>
