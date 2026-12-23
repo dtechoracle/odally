@@ -6,13 +6,10 @@ import {
   ArrowRight,
   Calendar,
   Video,
-  Zap,
+  MonitorPlay,
   BarChart3,
   FileText,
   RefreshCw,
-  Shield,
-  Lock,
-  Bell,
   Check,
   Plus,
   Minus,
@@ -182,6 +179,33 @@ function FAQ() {
 
 /* ---------------------------------------------------------------- data */
 
+const COMPARE_PRESETS = [
+  {
+    name: "Product Demo",
+    status: "Live now",
+    active: true,
+    sample: "A focused 12-minute walkthrough of the latest release.",
+    rows: [
+      { k: "Duration", v: "12 min" },
+      { k: "Material", v: "Product Demo.mp4" },
+      { k: "Audience", v: "Prospects" },
+      { k: "Best for", v: "Sales calls" },
+    ],
+  },
+  {
+    name: "Client Onboarding",
+    status: "Queued",
+    active: false,
+    sample: "A guided 24-minute session for brand-new accounts.",
+    rows: [
+      { k: "Duration", v: "24 min" },
+      { k: "Material", v: "Walkthrough.mp4" },
+      { k: "Audience", v: "New clients" },
+      { k: "Best for", v: "Onboarding" },
+    ],
+  },
+];
+
 const METRICS = [
   { num: 100, suffix: "%", label: "Attendance, automated" },
   { num: 60, suffix: "", label: "Free credits on signup" },
@@ -259,18 +283,155 @@ const USE_CASES = [
   { n: "04", t: "Training", d: "Deliver repeatable educational sessions automatically.", icon: FileText },
 ];
 
-const SECURITY = [
-  { icon: Lock, title: "Encrypted credentials", desc: "Session data is encrypted at rest and in transit — your tokens stay yours." },
-  { icon: Shield, title: "Private video storage", desc: "Videos live in private object storage behind signed URLs, never public." },
-  { icon: RefreshCw, title: "Isolated sessions", desc: "Each meeting runs in its own browser environment with zero shared state." },
-  { icon: Bell, title: "Full audit trail", desc: "Every action is timestamped and logged so you always know what happened." },
-];
-
 /* ---------------------------------------------------------------- page */
 
 export function LandingSections() {
   return (
     <div className="bg-[#ffffff] font-sans text-[#000000]">
+      {/* HOW IT WORKS — interactive concept cards */}
+      <section id="how-it-works" className="relative border-b border-[#ededed] bg-white py-24 md:py-32">
+        <div className="mx-auto max-w-[1180px] px-6">
+          <div className="mb-14 flex flex-col items-start justify-between gap-6 md:mb-20 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <Eyebrow className="mb-5">How it works</Eyebrow>
+              <h2 className="text-[40px] font-[480] leading-[1.0] tracking-[-0.055em] md:text-[58px]">
+                From schedule to done,{" "}
+                <span className="odally-serif italic font-normal text-[#159fc5]">in three steps.</span>
+              </h2>
+            </div>
+            <p className="max-w-xs text-[15.5px] leading-[1.55] tracking-[-0.02em] text-[#6a6a6a]">
+              Set it once and step away — your agent handles joining, presenting, and reporting back.
+            </p>
+          </div>
+
+          <div className="space-y-6 lg:space-y-8">
+            <StackStep
+              index={0}
+              n="01"
+              tone="tint"
+              title="Schedule it once"
+              desc="Pick the date, time, and Google Meet link. Timezone-aware, with reminders so nothing slips."
+            >
+              <div className="w-full max-w-[440px] rounded-2xl border border-[#ededed] bg-white p-5 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <p className="text-[13px] font-bold text-[#0f172a]">New meeting</p>
+                  <span className="rounded-full bg-[#ecfbff] px-2.5 py-1 text-[11px] font-semibold text-[#159fc5]">October</span>
+                </div>
+                <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-[#b8b8b8]">
+                  {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
+                    <span key={i}>{d}</span>
+                  ))}
+                </div>
+                <div className="mt-1.5 grid grid-cols-7 gap-1">
+                  {[9, 10, 11, 12, 13, 14, 15].map((d) => (
+                    <span
+                      key={d}
+                      className={cn(
+                        "flex h-8 items-center justify-center rounded-lg text-[12px] font-medium",
+                        d === 14 ? "bg-[#38c6ec] font-bold text-white" : "text-[#555555]"
+                      )}
+                    >
+                      {d}
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-4 space-y-2.5">
+                  <div className="flex items-center justify-between rounded-xl border border-[#ededed] px-3 py-2.5">
+                    <span className="text-[12px] text-[#777777]">Time</span>
+                    <span className="text-[12.5px] font-semibold text-black">2:00 PM</span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-xl border border-[#ededed] px-3 py-2.5">
+                    <Video className="h-4 w-4 shrink-0 text-[#159fc5]" strokeWidth={1.9} />
+                    <span className="truncate text-[12.5px] text-[#444444]">meet.google.com/odal-demo</span>
+                  </div>
+                </div>
+              </div>
+            </StackStep>
+
+            <StackStep
+              index={1}
+              n="02"
+              tone="dark"
+              title="Choose what it presents"
+              desc="Select the video, demo, or deck your agent should share. Build a library it can pull from anytime."
+            >
+              <div className="w-full max-w-[440px] rounded-2xl border border-[#ededed] bg-white p-5 shadow-sm">
+                <p className="mb-3.5 text-[13px] font-bold text-[#0f172a]">Select presentation</p>
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between rounded-xl border-2 border-[#38c6ec] bg-[#f4fbfd] p-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#e0f2fe] text-[11px] font-bold text-[#087c9f]">MP4</div>
+                      <div>
+                        <p className="text-[12px] font-bold text-[#0f172a]">Product Demo.mp4</p>
+                        <p className="text-[11px] text-[#777777]">12 mins · 1080p</p>
+                      </div>
+                    </div>
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#38c6ec] text-white">
+                      <Check className="h-3 w-3" strokeWidth={3} />
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 rounded-xl border border-[#ededed] p-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f2f2f2] text-[11px] font-bold text-[#777777]">MP4</div>
+                    <div>
+                      <p className="text-[12px] font-medium text-[#333333]">Client Walkthrough.mp4</p>
+                      <p className="text-[11px] text-[#b8b8b8]">24 mins · 1080p</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-4 flex justify-end border-t border-[#f2f2f2] pt-4">
+                  <span className="rounded-lg bg-black px-5 py-2 text-[12px] font-medium text-white">Confirm</span>
+                </div>
+              </div>
+            </StackStep>
+
+            <StackStep
+              index={2}
+              n="03"
+              tone="accent"
+              title="Let it run"
+              desc="At the scheduled time it joins, shares its screen, and presents — while you track every step live."
+            >
+              <div className="w-full max-w-[440px] rounded-2xl border border-[#ededed] bg-white p-5 shadow-sm">
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="text-[13px] font-bold text-[#0f172a]">Live run</p>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ecfbff] px-2.5 py-1 text-[11px] font-semibold text-[#159fc5]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#38c6ec]" /> Presenting
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {[
+                    { t: "Joined Google Meet", done: true },
+                    { t: "Shared screen", done: true },
+                    { t: "Presenting Product Demo.mp4", done: false },
+                  ].map((row) => (
+                    <div key={row.t} className="flex items-center gap-2.5 rounded-lg bg-[#f9f9f9] px-3 py-2.5">
+                      <span
+                        className={cn(
+                          "flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
+                          row.done ? "bg-[#38c6ec]" : "border-2 border-[#38c6ec]"
+                        )}
+                      >
+                        {row.done && <Check className="h-2.5 w-2.5 text-white" strokeWidth={4} />}
+                      </span>
+                      <span className={cn("text-[12.5px]", row.done ? "font-medium text-[#555555]" : "font-semibold text-black")}>{row.t}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3.5">
+                  <div className="mb-1 flex items-center justify-between text-[11px] text-[#9a9a9a]">
+                    <span>Progress</span>
+                    <span className="font-semibold text-[#159fc5]">68%</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#eef2f4]">
+                    <div className="h-full w-[68%] rounded-full bg-[#38c6ec]" />
+                  </div>
+                </div>
+              </div>
+            </StackStep>
+          </div>
+        </div>
+      </section>
+
       {/* TRUST STRIP — marquee */}
       <section className="overflow-hidden border-y border-[#ededed] py-16">
         <p className="mb-10 px-6 text-center text-[13px] font-semibold uppercase tracking-[0.14em] text-[#b8b8b8]">
@@ -302,7 +463,7 @@ export function LandingSections() {
           <div data-reveal className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-[#ededed] bg-[#ededed] md:grid-cols-4">
             {METRICS.map((m) => (
               <div key={m.label} className="bg-white px-6 py-12 text-center">
-                <div className="text-[44px] font-[560] tracking-[-0.05em] text-black">
+                <div className="odally-serif text-[54px] leading-none tracking-[-0.01em] text-black">
                   <span data-countup={m.num}>{m.num}</span>
                   <span className="text-[#38c6ec]">{m.suffix}</span>
                 </div>
@@ -313,146 +474,44 @@ export function LandingSections() {
         </div>
       </section>
 
-      {/* PROBLEM — split-screen before / after */}
-      <section className="py-24">
-        <div className="mx-auto max-w-[1100px] px-6">
-          <div className="mx-auto mb-16 max-w-2xl text-center">
-            <Eyebrow className="mb-5">The problem</Eyebrow>
-            <h2 className="mb-5 text-[40px] font-[480] leading-[1.05] tracking-[-0.055em] md:text-[54px]">
-              Not every meeting needs you.
+      {/* COMPARE PRESETS — split, left copy + two compare cards */}
+      <section className="py-24 md:py-28">
+        <div className="mx-auto grid max-w-[1100px] items-start gap-12 px-6 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
+          {/* left copy */}
+          <div className="lg:sticky lg:top-28">
+            <Eyebrow className="mb-5">Presets</Eyebrow>
+            <h2 className="text-[38px] font-[480] leading-[1.02] tracking-[-0.055em] md:text-[50px]">
+              Find the setup that fits the{" "}
+              <span className="odally-serif italic font-normal text-[#159fc5]">meeting.</span>
             </h2>
-            <p className="text-[17px] leading-[1.5] tracking-[-0.03em] text-[#5a5a5a] md:text-[19px]">
-              Some meetings need your presence. Others just need someone to show up, present the right
-              information, and keep things moving.
+            <p className="mt-6 text-[16px] leading-[1.55] tracking-[-0.025em] text-[#5a5a5a]">
+              Different meetings call for different delivery. Save a preset once — the material, the pacing,
+              the follow-up — and your agent reuses it every time.
             </p>
+            <p className="mt-4 text-[15px] leading-[1.55] tracking-[-0.025em] text-[#8a8a8a]">
+              A product demo, a client onboarding, a weekly standup — the setup you choose shapes exactly how
+              the meeting runs.
+            </p>
+            <Link
+              href="/dashboard"
+              className="group mt-7 inline-flex items-center gap-2 text-[15px] font-semibold tracking-[-0.02em] text-black transition-colors hover:text-[#159fc5]"
+            >
+              Browse the preset library
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
 
-          <div className="relative mx-auto grid max-w-[900px] overflow-hidden rounded-[28px] border border-[#ededed] shadow-[0_30px_80px_-50px_rgba(0,0,0,0.3)] md:grid-cols-2">
-            {/* vs badge */}
-            <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 md:block">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ededed] bg-white text-[12px] font-bold uppercase tracking-wider text-[#9a9a9a] shadow-sm">
-                vs
-              </div>
+          {/* right compare cards */}
+          <div>
+            <div className="mb-4 flex items-center justify-between">
+              <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#159fc5]">Compare presets</span>
+              <span className="text-[12px] text-[#b8b8b8]">Sample runs, preview</span>
             </div>
-
-            <div className="bg-[#f9f9f9] p-9 sm:p-11">
-              <h3 className="mb-6 text-[13px] font-bold uppercase tracking-[0.1em] text-[#9a9a9a]">The manual way</h3>
-              <ul className="space-y-4 text-[15.5px] font-medium tracking-[-0.0287em] text-[#9a9a9a]">
-                {["Block your calendar", "Join the call", "Wait for your turn", "Share your screen", "Present the same material again", "Stay until it ends"].map(
-                  (t) => (
-                    <li key={t} className="flex items-center gap-3">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#dcdcdc]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#cfcfcf]" />
-                      </span>
-                      {t}
-                    </li>
-                  )
-                )}
-              </ul>
+            <div data-reveal className="grid gap-4 sm:grid-cols-2">
+              {COMPARE_PRESETS.map((p) => (
+                <ComparePresetCard key={p.name} {...p} />
+              ))}
             </div>
-
-            <div className="relative bg-white p-9 sm:p-11">
-              <div className="absolute inset-x-0 top-0 h-1 bg-[#38c6ec]" />
-              <h3 className="mb-6 flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.1em] text-[#159fc5]">
-                With Odally
-              </h3>
-              <ul className="space-y-4 text-[15.5px] font-semibold tracking-[-0.0287em] text-black">
-                {["Schedule it once", "Choose the presentation", "The agent joins for you", "It presents on cue", "You get a summary", "Get your time back"].map(
-                  (t) => (
-                    <li key={t} className="flex items-center gap-3">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#38c6ec]">
-                        <Check className="h-3 w-3 text-white" strokeWidth={3} />
-                      </span>
-                      {t}
-                    </li>
-                  )
-                )}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section id="how-it-works" className="bg-[#f2f2f2] py-24 md:py-32">
-        <div className="mx-auto max-w-[1100px] px-6">
-          <div className="mb-16 text-center">
-            <Eyebrow className="mb-5">How it works</Eyebrow>
-            <h2 className="text-[34px] font-[480] leading-[1.05] tracking-[-0.055em] md:text-[46px]">
-              Three steps. Then you&apos;re done.
-            </h2>
-          </div>
-          <div data-reveal className="relative grid gap-8 md:grid-cols-3">
-            {/* connector */}
-            <div className="pointer-events-none absolute left-0 right-0 top-[18px] hidden h-px bg-gradient-to-r from-transparent via-[#d8d8d8] to-transparent md:block" />
-
-            <StepCard n="01" accent label="Schedule" desc="Choose the date, time, and meeting link.">
-              <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl border border-[#ededed] bg-white p-2 shadow-sm">
-                <img src="/images/steps/step1-schedule.jpg" alt="Scheduling a meeting in Odally" className="h-full w-full rounded-xl object-contain" />
-              </div>
-            </StepCard>
-
-            <StepCard n="02" label="Prepare" desc="Select the video or presentation your agent should use.">
-              <div className="flex aspect-[4/5] flex-col justify-between rounded-2xl border border-[#ededed] bg-white p-6 shadow-sm">
-                <div className="space-y-4">
-                  <div className="text-base font-bold text-[#0f172a]">Select presentation</div>
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between rounded-xl border-2 border-[#38c6ec] bg-[#f4fbfd] p-3">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#e0f2fe] text-xs font-bold text-[#087c9f]">MP4</div>
-                        <div>
-                          <p className="text-xs font-bold text-[#0f172a]">Product Demo.mp4</p>
-                          <p className="text-[11px] text-[#777777]">12 mins • 1080p</p>
-                        </div>
-                      </div>
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#38c6ec] text-xs text-white">✓</div>
-                    </div>
-                    <div className="flex items-center justify-between rounded-xl border border-[#ededed] p-3">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f2f2f2] text-xs font-bold text-[#777777]">MP4</div>
-                        <div>
-                          <p className="text-xs font-medium text-[#333333]">Client Walkthrough.mp4</p>
-                          <p className="text-[11px] text-[#b8b8b8]">24 mins • 1080p</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex justify-end border-t border-[#f2f2f2] pt-4">
-                  <div className="rounded-lg bg-black px-5 py-2 text-xs font-medium text-white">Next</div>
-                </div>
-              </div>
-            </StepCard>
-
-            <StepCard n="03" label="Let it run" desc="Your agent joins at the scheduled time and presents.">
-              <div className="flex aspect-[4/5] flex-col justify-between rounded-2xl border border-[#ededed] bg-white p-6 shadow-sm">
-                <div className="space-y-3.5">
-                  <div className="rounded-xl border border-[#f2f2f2] bg-[#f9f9f9] p-3.5">
-                    <p className="mb-1.5 text-xs font-bold text-[#0f172a]">Execution log</p>
-                    <div className="flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-[#38c6ec]" />
-                      <span className="text-xs font-semibold text-[#333333]">Completed</span>
-                    </div>
-                    <p className="mt-1 pl-4 text-[11px] text-[#b8b8b8]">October 12, 2026 · 2:02 PM</p>
-                  </div>
-                  <div className="space-y-2.5 rounded-xl border border-[#f2f2f2] p-3.5">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-bold text-[#0f172a]">Execution</p>
-                      <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-600">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Completed successfully
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f2f2f2]">
-                      <div className="h-full w-full rounded-full bg-[#38c6ec]" />
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-2 pt-2">
-                  <div className="w-full rounded-lg border border-[#ededed] py-2 text-center text-xs font-medium text-[#333333]">All meetings</div>
-                  <div className="w-full rounded-lg bg-black py-2 text-center text-xs font-medium text-white">Open Google Meet</div>
-                </div>
-              </div>
-            </StepCard>
           </div>
         </div>
       </section>
@@ -463,7 +522,8 @@ export function LandingSections() {
           <div className="mx-auto mb-14 max-w-2xl text-center">
             <Eyebrow className="mb-5">Platform</Eyebrow>
             <h2 className="mb-5 text-[34px] font-[480] leading-[1.05] tracking-[-0.055em] md:text-[46px]">
-              Everything your agent needs to show up.
+              Everything your agent needs{" "}
+              <span className="odally-serif italic font-normal text-[#159fc5]">to show up.</span>
             </h2>
             <p className="text-[17px] leading-[1.5] tracking-[-0.03em] text-[#5a5a5a]">
               A complete toolkit for scheduling, presenting, and reporting on meetings — without you in the room.
@@ -474,8 +534,8 @@ export function LandingSections() {
             {/* Big hero tile */}
             <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#ededed] bg-[#f9f9f9] p-8 sm:col-span-2 lg:col-span-4 lg:row-span-2">
               <div>
-                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#38c6ec] text-white">
-                  <Zap className="h-6 w-6" strokeWidth={1.9} />
+                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#38c6ec] text-white">
+                  <MonitorPlay className="h-6 w-6" strokeWidth={1.9} />
                 </div>
                 <h3 className="text-[22px] font-semibold tracking-[-0.03em] text-black">Automated joining & presenting</h3>
                 <p className="mt-2 max-w-md text-[15px] leading-[1.55] tracking-[-0.02em] text-[#6a6a6a]">
@@ -509,7 +569,7 @@ export function LandingSections() {
             <div className="relative overflow-hidden rounded-3xl border border-[#1f1f1f] bg-[#0b0b0b] p-8 text-white sm:col-span-2 lg:col-span-6">
               <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#111] text-[#38c6ec] ring-1 ring-white/10">
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#111] text-[#38c6ec] ring-1 ring-white/10">
                     <BarChart3 className="h-[22px] w-[22px]" strokeWidth={1.9} />
                   </div>
                   <h3 className="text-[20px] font-semibold tracking-[-0.03em]">Live monitoring, every step</h3>
@@ -537,13 +597,32 @@ export function LandingSections() {
         </div>
       </section>
 
+      {/* STATEMENT — full-bleed black beat */}
+      <section className="relative overflow-hidden bg-black py-28 text-center text-white md:py-44">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-40 blur-3xl"
+          style={{ background: "radial-gradient(circle, rgba(56,198,236,0.22), rgba(56,198,236,0) 70%)" }}
+        />
+        <div className="relative mx-auto max-w-[920px] px-6">
+          <h2 className="text-[34px] font-[480] leading-[1.04] tracking-[-0.05em] sm:text-[48px] md:text-[66px]">
+            Show up to the meetings{" "}
+            <span className="odally-serif italic font-normal text-[#38c6ec]">that need you.</span>
+          </h2>
+          <p className="mx-auto mt-7 max-w-xl text-[16.5px] leading-[1.5] tracking-[-0.03em] text-[#9a9a9a] md:text-[18px]">
+            Send your agent to the ones that don&apos;t. It joins, presents, and reports back — you keep the hours.
+          </p>
+        </div>
+      </section>
+
       {/* AGENT TIMELINE */}
       <section className="bg-[#f9f9f9] py-24 md:py-32">
         <div className="mx-auto flex max-w-[1100px] flex-col items-center gap-12 px-6 md:flex-row md:gap-20">
           <div className="w-full md:w-1/2">
             <Eyebrow className="mb-5">In the meeting</Eyebrow>
             <h2 className="mb-6 text-[34px] font-[480] leading-[1.05] tracking-[-0.055em] sm:text-[40px] md:text-[46px]">
-              When it&apos;s time, your agent shows up.
+              When it&apos;s time, your agent{" "}
+              <span className="odally-serif italic font-normal text-[#159fc5]">shows up.</span>
             </h2>
             <p className="mb-8 text-[16.5px] leading-[1.5] tracking-[-0.03em] text-[#5a5a5a]">
               At the scheduled time, your agent joins the meeting, gets ready, and presents the material you&apos;ve
@@ -561,68 +640,12 @@ export function LandingSections() {
         </div>
       </section>
 
-      {/* SECURITY — split screen */}
-      <section className="py-24 md:py-32">
-        <div className="mx-auto grid max-w-[1100px] items-center gap-16 px-6 lg:grid-cols-2">
-          <div>
-            <Eyebrow className="mb-5">Security &amp; trust</Eyebrow>
-            <h2 className="mb-5 text-[34px] font-[480] leading-[1.05] tracking-[-0.055em] md:text-[46px]">
-              Built for automation you can trust.
-            </h2>
-            <p className="mb-10 text-[17px] leading-[1.5] tracking-[-0.03em] text-[#5a5a5a]">
-              Your security and privacy are the foundation of the product — not an afterthought.
-            </p>
-            <div className="space-y-6">
-              {SECURITY.map((s) => (
-                <div key={s.title} className="flex gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f4fbfd] text-[#159fc5]">
-                    <s.icon className="h-5 w-5" strokeWidth={1.9} />
-                  </div>
-                  <div>
-                    <h3 className="text-[15.5px] font-semibold tracking-[-0.02em] text-black">{s.title}</h3>
-                    <p className="mt-0.5 text-[14.5px] leading-[1.5] text-[#777777]">{s.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div data-tilt-in className="overflow-hidden rounded-3xl border border-[#1f1f1f] bg-[#0b0b0b] shadow-[0_40px_90px_-40px_rgba(0,0,0,0.6)]">
-            <div className="flex items-center gap-2 border-b border-[#1a1a1a] px-6 py-4">
-              <span className="h-3 w-3 rounded-full bg-[#2e2e2e]" />
-              <span className="h-3 w-3 rounded-full bg-[#2e2e2e]" />
-              <span className="h-3 w-3 rounded-full bg-[#2e2e2e]" />
-              <span className="ml-3 text-[12px] font-medium text-[#6b6b6b]">security · status</span>
-              <span className="ml-auto flex items-center gap-1.5 text-[11.5px] font-medium text-[#38c6ec]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#38c6ec]" /> All systems normal
-              </span>
-            </div>
-            <div className="px-6 py-2">
-              {[
-                { label: "CREDENTIALS", text: "Encrypted at rest + in transit" },
-                { label: "STORAGE", text: "Private + signed URLs" },
-                { label: "SESSIONS", text: "Fully isolated" },
-                { label: "AUDIT", text: "100% logged" },
-                { label: "RECOVERY", text: "Automatic retries" },
-              ].map((row) => (
-                <div key={row.label} className="flex items-center justify-between border-b border-[#161616] py-4 last:border-0">
-                  <span className="font-mono text-[11px] font-bold tracking-[0.1em] text-[#6b6b6b]">{row.label}</span>
-                  <span className="flex items-center gap-2 text-[14px] font-medium text-[#eaeaea]">
-                    <Check className="h-4 w-4 text-[#38c6ec]" strokeWidth={2.5} />
-                    {row.text}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* PRESENTATION LIBRARY */}
       <section className="bg-[#000000] py-24 text-white md:py-32">
         <div className="mx-auto mb-16 max-w-[1100px] px-6 text-center">
           <h2 className="mb-6 text-[40px] font-[480] leading-[1.05] tracking-[-0.055em] md:text-[50px]">
-            Give it something to present.
+            Give it something{" "}
+            <span className="odally-serif italic font-normal text-[#38c6ec]">to present.</span>
           </h2>
           <p className="mx-auto max-w-2xl text-[16.5px] leading-[1.5] tracking-[-0.03em] text-[#9a9a9a]">
             Upload a presentation, product demo, walkthrough, training video, or anything else your meeting requires.
@@ -659,7 +682,8 @@ export function LandingSections() {
         <div className="mx-auto max-w-[1100px] px-6">
           <Eyebrow className="mb-5">Use cases</Eyebrow>
           <h2 className="mb-14 max-w-2xl text-[40px] font-[480] leading-[1.05] tracking-[-0.055em] md:text-[52px]">
-            Built for meetings you don&apos;t need to sit through.
+            Built for meetings you don&apos;t need{" "}
+            <span className="odally-serif italic font-normal text-[#159fc5]">to sit through.</span>
           </h2>
 
           <div data-reveal className="grid gap-5 sm:grid-cols-2">
@@ -688,7 +712,8 @@ export function LandingSections() {
           <div className="mb-14 text-center">
             <Eyebrow className="mb-5">Why teams use Odally</Eyebrow>
             <h2 className="text-[34px] font-[480] leading-[1.05] tracking-[-0.055em] md:text-[46px]">
-              Time back, every single week.
+              Time back,{" "}
+              <span className="odally-serif italic font-normal text-[#159fc5]">every single week.</span>
             </h2>
           </div>
           <div data-reveal className="grid gap-5 lg:grid-cols-3 lg:grid-rows-2">
@@ -736,7 +761,8 @@ export function LandingSections() {
           <div className="mx-auto mb-16 max-w-2xl text-center">
             <Eyebrow className="mb-5">Simple credit pricing</Eyebrow>
             <h2 className="mb-5 text-[36px] font-[480] leading-[1.05] tracking-[-0.05em] md:text-[48px]">
-              Start free. Pay only for what you use.
+              Start free. Pay only for{" "}
+              <span className="odally-serif italic font-normal text-[#159fc5]">what you use.</span>
             </h2>
             <p className="text-[16px] leading-[1.5] tracking-[-0.03em] text-[#5a5a5a]">
               1 credit = 1 minute of live meeting attendance &nbsp;·&nbsp; 5 credits per AI executive summary &amp;
@@ -744,54 +770,70 @@ export function LandingSections() {
             </p>
           </div>
 
-          <div data-reveal className="grid items-stretch gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {PLANS.map((plan) => (
-              <div
-                key={plan.name}
-                {...(plan.highlight ? { "data-tilt": "" } : {})}
-                className={cn(
-                  "relative flex flex-col rounded-3xl p-7",
-                  plan.highlight
-                    ? "border-2 border-[#38c6ec] bg-white shadow-[0_24px_50px_-24px_rgba(21,159,197,0.35)]"
-                    : plan.muted
-                    ? "border border-[#ededed] bg-[#f9f9f9]"
-                    : "border border-[#ededed] bg-white"
-                )}
-              >
-                {plan.highlight && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#38c6ec] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
-                    Popular
-                  </span>
-                )}
-                <div className="text-[12px] font-bold uppercase tracking-wider text-[#777777]">{plan.name}</div>
-                <div className="mt-3 flex items-end gap-1">
-                  <span className="text-[38px] font-bold leading-none tracking-[-0.04em]">{plan.price}</span>
-                </div>
-                <div className="mt-1 text-[13px] font-semibold text-[#159fc5]">{plan.credits}</div>
-                <p className="mt-3 text-[13.5px] leading-relaxed text-[#6a6a6a]">{plan.blurb}</p>
-
-                <ul className="mt-6 space-y-2.5 border-t border-[#ededed] pt-6">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-[13px] text-[#444444]">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#38c6ec]" strokeWidth={3} />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  href={plan.cta.href}
+          <div className="grid items-stretch gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {PLANS.map((plan) => {
+              const pro = plan.highlight;
+              const once = plan.price !== "$0";
+              return (
+                <div
+                  key={plan.name}
+                  {...(pro ? { "data-tilt": "" } : {})}
                   className={cn(
-                    "mt-7 flex h-11 w-full items-center justify-center rounded-xl text-[13.5px] font-semibold transition-all",
-                    plan.highlight
-                      ? "bg-[#000000] text-white hover:opacity-90"
-                      : "border border-[#dcdcdc] bg-white hover:bg-[#f2f2f2]"
+                    "relative flex flex-col rounded-[26px] p-7 transition-all duration-200",
+                    pro
+                      ? "border border-black bg-black text-white shadow-[0_34px_70px_-34px_rgba(0,0,0,0.6)] will-change-transform"
+                      : plan.muted
+                      ? "border border-[#ededed] bg-[#f9f9f9] hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(0,0,0,0.16)]"
+                      : "border border-[#ededed] bg-white hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(0,0,0,0.16)]"
                   )}
                 >
-                  {plan.cta.label}
-                </Link>
-              </div>
-            ))}
+                  {pro && (
+                    <span className="absolute -top-3 left-7 rounded-full bg-[#38c6ec] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-black">
+                      Most popular
+                    </span>
+                  )}
+                  <div className={cn("text-[12px] font-bold uppercase tracking-wider", pro ? "text-[#38c6ec]" : "text-[#777777]")}>
+                    {plan.name}
+                  </div>
+                  <div className="mt-4 flex items-end gap-1.5">
+                    <span className={cn("odally-serif text-[46px] leading-[0.8] tracking-[-0.01em]", pro ? "text-white" : "text-black")}>
+                      {plan.price}
+                    </span>
+                    {once && <span className={cn("mb-1 text-[12px]", pro ? "text-white/50" : "text-[#9a9a9a]")}>one-time</span>}
+                  </div>
+                  <div
+                    className={cn(
+                      "mt-3 inline-flex w-fit rounded-full px-2.5 py-1 text-[12px] font-semibold",
+                      pro ? "bg-[#38c6ec]/15 text-[#38c6ec]" : "bg-[#ecfbff] text-[#159fc5]"
+                    )}
+                  >
+                    {plan.credits}
+                  </div>
+                  <p className={cn("mt-3 text-[13.5px] leading-relaxed", pro ? "text-white/70" : "text-[#6a6a6a]")}>{plan.blurb}</p>
+
+                  <ul className={cn("mt-6 space-y-2.5 border-t pt-6", pro ? "border-white/10" : "border-[#ededed]")}>
+                    {plan.features.map((f) => (
+                      <li key={f} className={cn("flex items-start gap-2.5 text-[13px]", pro ? "text-white/85" : "text-[#444444]")}>
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#38c6ec]" strokeWidth={3} />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <Link
+                    href={plan.cta.href}
+                    className={cn(
+                      "mt-7 flex h-11 w-full items-center justify-center rounded-xl text-[13.5px] font-semibold transition-all",
+                      pro
+                        ? "bg-[#38c6ec] text-black hover:bg-[#2bb4da]"
+                        : "border border-[#dcdcdc] bg-white hover:bg-[#f2f2f2]"
+                    )}
+                  >
+                    {plan.cta.label}
+                  </Link>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -802,7 +844,8 @@ export function LandingSections() {
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Eyebrow className="mb-5">FAQ</Eyebrow>
             <h2 className="text-[34px] font-[480] leading-[1.05] tracking-[-0.055em] md:text-[42px]">
-              Questions, answered.
+              Questions,{" "}
+              <span className="odally-serif italic font-normal text-[#159fc5]">answered.</span>
             </h2>
             <p className="mt-5 max-w-xs text-[15.5px] leading-[1.5] tracking-[-0.02em] text-[#6a6a6a]">
               Everything you need to know about how the agent shows up and presents for you.
@@ -833,7 +876,8 @@ export function LandingSections() {
           <h2 className="mb-8 text-3xl font-[480] leading-[1.05] tracking-[-0.055em] sm:text-4xl md:text-[56px]">
             Your calendar is already full.
             <br className="hidden sm:inline" />
-            Your agent doesn&apos;t need a break.
+            Your agent{" "}
+            <span className="odally-serif italic font-normal">doesn&apos;t need a break.</span>
           </h2>
           <p className="mb-12 text-lg font-medium tracking-[-0.0475em] text-black/80 md:text-[20px]">
             Schedule your next meeting and let your agent handle the presentation.
@@ -904,34 +948,124 @@ export function LandingSections() {
 
 /* ---------------------------------------------------------------- small components */
 
-function StepCard({
+function ComparePresetCard({
+  name,
+  status,
+  active,
+  sample,
+  rows,
+}: {
+  name: string;
+  status: string;
+  active: boolean;
+  sample: string;
+  rows: { k: string; v: string }[];
+}) {
+  return (
+    <div
+      data-tilt
+      className={cn(
+        "flex flex-col rounded-[22px] border bg-white p-5 shadow-[0_24px_60px_-45px_rgba(2,72,105,0.4)] will-change-transform",
+        active ? "border-[#38c6ec]" : "border-[#ededed]"
+      )}
+    >
+      <div className="mb-4 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span
+            className={cn(
+              "flex h-7 w-7 items-center justify-center rounded-lg",
+              active ? "bg-[#38c6ec] text-white" : "bg-[#f2f2f2] text-[#9a9a9a]"
+            )}
+          >
+            <Video className="h-4 w-4" strokeWidth={1.9} />
+          </span>
+          <span className="text-[13.5px] font-semibold tracking-[-0.02em] text-black">{name}</span>
+        </div>
+        <span className={cn("inline-flex items-center gap-1.5 text-[11px] font-semibold", active ? "text-[#159fc5]" : "text-[#b8b8b8]")}>
+          {active && <span className="h-1.5 w-1.5 rounded-full bg-[#38c6ec]" />}
+          {status}
+        </span>
+      </div>
+
+      {/* waveform */}
+      <div className={cn("flex h-20 items-end gap-[3px] rounded-xl p-3", active ? "bg-[#f4fbfd]" : "bg-[#f7f7f7]")}>
+        {Array.from({ length: 22 }).map((_, i) => {
+          const h = 24 + Math.round(60 * Math.abs(Math.sin(i * 0.9 + (active ? 0 : 1.3))));
+          return (
+            <span
+              key={i}
+              className={cn("flex-1 rounded-full", active ? "bg-[#38c6ec]" : "bg-[#d4d4d4]")}
+              style={{ height: `${h}%`, opacity: active ? 0.45 + (i % 5) * 0.12 : 0.9 }}
+            />
+          );
+        })}
+      </div>
+
+      <p className="mt-4 text-[13px] leading-[1.5] text-[#555555]">{sample}</p>
+
+      {/* play row */}
+      <div className="mt-3 flex items-center gap-2.5">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-black text-white">
+          <Play className="h-3 w-3" fill="currentColor" strokeWidth={0} />
+        </span>
+        <div className="flex h-5 flex-1 items-center gap-[2px]">
+          {Array.from({ length: 30 }).map((_, i) => {
+            const h = 20 + Math.round(70 * Math.abs(Math.sin(i * 0.7)));
+            return <span key={i} className="flex-1 rounded-full bg-[#dcdcdc]" style={{ height: `${h}%` }} />;
+          })}
+        </div>
+      </div>
+
+      {/* details */}
+      <dl className="mt-4 border-t border-[#f0f0f0] pt-1 text-[12px]">
+        {rows.map((r) => (
+          <div key={r.k} className="flex items-center justify-between border-b border-[#f4f4f4] py-2 last:border-0">
+            <dt className="text-[#9a9a9a]">{r.k}</dt>
+            <dd className="font-medium text-[#333333]">{r.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function StackStep({
   n,
-  label,
+  tone,
+  title,
   desc,
-  accent,
+  index,
   children,
 }: {
   n: string;
-  label: string;
+  tone: "tint" | "dark" | "accent";
+  title: string;
   desc: string;
-  accent?: boolean;
+  index: number;
   children: React.ReactNode;
 }) {
+  const block =
+    tone === "dark"
+      ? "bg-black text-white"
+      : tone === "accent"
+      ? "bg-[#38c6ec] text-black"
+      : "bg-[#f4fbfd] text-black";
+  const numColor = tone === "accent" ? "text-white" : "text-[#38c6ec]";
+  const descColor =
+    tone === "dark" ? "text-[#9a9a9a]" : tone === "accent" ? "text-black/70" : "text-[#5f6b6f]";
+
   return (
-    <div className="relative flex flex-col">
-      <div className="mb-4 flex items-center gap-3">
-        <span
-          className={cn(
-            "flex h-9 w-9 items-center justify-center rounded-full border-2 bg-[#f2f2f2] text-[13px] font-bold",
-            accent ? "border-[#38c6ec] text-[#159fc5]" : "border-[#d8d8d8] text-[#777777]"
-          )}
-        >
-          {n}
-        </span>
-        <span className="text-[16px] font-semibold tracking-[-0.02em] text-black">{label}</span>
+    <div className="lg:sticky" style={{ top: `${96 + index * 22}px` }}>
+      <div className="grid overflow-hidden rounded-[32px] border border-[#ededed] bg-white shadow-[0_30px_80px_-50px_rgba(2,72,105,0.5)] lg:grid-cols-2">
+        <div className={cn("flex flex-col justify-between gap-10 p-9 sm:p-12", block)}>
+          <span className={cn("odally-serif text-[80px] leading-[0.8] sm:text-[128px]", numColor)}>{n}</span>
+          <div>
+            <h3 className="text-[23px] font-semibold tracking-[-0.03em] sm:text-[28px]">{title}</h3>
+            <p className={cn("mt-3 max-w-sm text-[15px] leading-[1.55] tracking-[-0.02em]", descColor)}>{desc}</p>
+          </div>
+        </div>
+        <div className="flex items-center justify-center bg-[#f7fafb] p-6 sm:p-10">{children}</div>
       </div>
-      <p className="mb-7 text-[15px] leading-[1.5] tracking-[-0.03em] text-[#6a6a6a]">{desc}</p>
-      {children}
     </div>
   );
 }
@@ -957,7 +1091,7 @@ function BentoTile({
         className
       )}
     >
-      <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f4fbfd] text-[#159fc5] transition-transform duration-200 group-hover:scale-105">
+      <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full bg-[#f4fbfd] text-[#159fc5] transition-transform duration-200 group-hover:scale-105">
         <Icon className="h-[22px] w-[22px]" strokeWidth={1.8} />
       </div>
       <h3 className="mb-2 text-[17px] font-semibold tracking-[-0.025em] text-black">{title}</h3>

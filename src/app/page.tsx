@@ -1,18 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LandingSections } from "./LandingSections";
 import { OdallyLogo } from "@/components/brand/OdallyLogo";
-import { ParticleStory } from "@/components/landing/ParticleStory";
 import { ScrollReveals } from "@/components/landing/ScrollReveals";
 import { SmoothScroll } from "@/components/landing/SmoothScroll";
 import { gsap, MOTION_OK, SplitText, useGSAP } from "@/lib/gsap";
-import { Check, Mic, MonitorUp, PhoneOff, Play, Sparkles, Video as VideoIcon } from "lucide-react";
-
-const VIDEO_URL =
-  "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260826_125119_4963ddd4-c287-4044-b014-b68943cdd8bd.mp4";
-const POSTER_URL =
-  "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260826_125039_45a71f04-36dd-4620-99d8-7526316d439e.png";
+import { createParticles, type ParticleState } from "@/components/landing/particle-renderer";
+import { noise, word } from "@/components/landing/particle-shapes";
+import { Play } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Product", href: "#product" },
@@ -23,6 +19,13 @@ const NAV_LINKS = [
 
 const pageStyles = `
 @import url("https://fonts.googleapis.com/css2?family=Figtree:wght@100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap");
+
+.odally-serif {
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
 
 .odally-home {
   --c-ink: #000000;
@@ -74,41 +77,6 @@ export default function HomePage() {
         const split = SplitText.create("[data-hero-headline]", { type: "lines,words", mask: "lines" });
         gsap.from(split.words, { yPercent: 120, duration: 1, stagger: 0.07, ease: "power4.out", delay: 0.08 });
         cleanups.push(() => split.revert());
-
-        // The live visual lands, then the status chips pop in.
-        gsap.set("[data-hero-visual]", { transformPerspective: 1500, transformOrigin: "50% 50%" });
-        gsap.from("[data-hero-visual]", { autoAlpha: 0, y: 56, scale: 0.95, duration: 1.1, ease: "power3.out", delay: 0.35 });
-        gsap.from("[data-float]", { autoAlpha: 0, y: 20, scale: 0.8, duration: 0.7, stagger: 0.12, ease: "back.out(1.7)", delay: 0.95 });
-
-        // Chips bob gently on their own.
-        gsap.utils.toArray<HTMLElement>("[data-float]").forEach((chip, i) => {
-          gsap.to(chip, { y: "+=10", duration: 2.4 + i * 0.35, ease: "sine.inOut", repeat: -1, yoyo: true, delay: 1.1 + i * 0.2 });
-        });
-
-        // Multi-layer pointer parallax: chips drift sideways by depth, the frame tilts in 3D.
-        const layers = gsap.utils.toArray<HTMLElement>("[data-parallax]").map((element) => ({
-          shift: gsap.quickTo(element, "x", { duration: 1, ease: "power3.out" }),
-          depth: Number(element.dataset.depth) || 0.4,
-        }));
-        const rotY = gsap.quickTo("[data-hero-visual]", "rotationY", { duration: 1, ease: "power3.out" });
-        const rotX = gsap.quickTo("[data-hero-visual]", "rotationX", { duration: 1, ease: "power3.out" });
-        const el = heroRef.current;
-        const move = (event: PointerEvent) => {
-          if (event.pointerType !== "mouse") return;
-          const nx = event.clientX / innerWidth - 0.5;
-          const ny = event.clientY / innerHeight - 0.5;
-          layers.forEach((layer) => layer.shift(nx * layer.depth * 70));
-          rotY(nx * 7);
-          rotX(-ny * 6);
-        };
-        el?.addEventListener("pointermove", move);
-        cleanups.push(() => el?.removeEventListener("pointermove", move));
-
-        gsap.to("[data-hero-visual]", {
-          yPercent: -8,
-          ease: "none",
-          scrollTrigger: { trigger: heroRef.current, start: "top top", end: "bottom top", scrub: 0.6 },
-        });
 
         return () => cleanups.forEach((fn) => fn());
       });
@@ -231,54 +199,49 @@ export default function HomePage() {
         <section
           ref={heroRef}
           id="product"
-          className="relative mx-auto grid w-full max-w-[1240px] items-center gap-14 px-5 pb-10 pt-14 sm:pt-20 lg:grid-cols-[1.02fr_1fr] lg:gap-10 lg:pt-24"
+          className="relative mx-auto w-full max-w-[1180px] px-5 pb-16 pt-14 text-center sm:pt-20 lg:pt-24"
         >
           {/* ambient aura */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-[-10%] top-[-6%] -z-10 h-[620px] w-[620px] rounded-full opacity-70 blur-3xl"
-            style={{ background: "radial-gradient(circle, rgba(56,198,236,0.28), rgba(56,198,236,0) 68%)" }}
+            className="pointer-events-none absolute left-1/2 top-24 -z-10 h-[560px] w-[820px] max-w-[94vw] -translate-x-1/2 rounded-full opacity-70 blur-3xl"
+            style={{ background: "radial-gradient(ellipse at center, rgba(56,198,236,0.20), rgba(56,198,236,0) 70%)" }}
           />
 
-          {/* LEFT — copy */}
-          <div className="relative z-10 text-center lg:text-left">
-            <span className="odally-anim odally-anim-1 inline-flex items-center gap-2 rounded-full border border-[#ededed] bg-white px-3.5 py-1.5 text-[12.5px] font-semibold tracking-[-0.01em] text-[#2e2e2e] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38c6ec] opacity-60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#38c6ec]" />
-              </span>
-              AI meeting agent · live in Google Meet
-            </span>
-
+          {/* copy */}
+          <div className="relative z-10">
             <h1
               data-hero-headline
-              className="mt-6 text-[44px] font-[560] leading-[0.98] tracking-[-0.058em] text-black sm:text-[62px] lg:text-[74px]"
+              className="mx-auto max-w-[16ch] text-[48px] font-[560] leading-[0.94] tracking-[-0.055em] text-black sm:text-[72px] lg:text-[86px]"
             >
-              Let your meetings <span className="text-[#159fc5]">run themselves.</span>
+              Let your meetings{" "}
+              <span className="odally-serif italic font-normal tracking-[-0.01em] text-[#159fc5]">
+                run themselves.
+              </span>
             </h1>
 
-            <p className="odally-anim odally-anim-3 mx-auto mt-6 max-w-[520px] text-[17px] leading-[1.5] tracking-[-0.025em] text-[#4a4a4a] sm:text-[19px] lg:mx-0">
+            <p className="odally-anim odally-anim-3 mx-auto mt-6 max-w-[560px] text-[17px] leading-[1.5] tracking-[-0.025em] text-[#4a4a4a] sm:text-[19px]">
               Schedule a meeting, choose what to present, and your AI agent shows up, shares its screen, presents, and reports back — so you don&apos;t have to.
             </p>
 
-            <div className="odally-anim odally-anim-4 mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
+            <div className="odally-anim odally-anim-4 mx-auto mt-8 flex max-w-[440px] flex-row items-center justify-center gap-2.5 sm:mt-9 sm:max-w-none sm:gap-3">
               <a
                 href="/dashboard"
-                className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-black px-8 text-[15.5px] font-semibold tracking-[-0.01em] text-white transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(0,0,0,0.5)] sm:w-auto"
+                className="group inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-black px-4 text-[13.5px] font-semibold tracking-[-0.01em] text-white transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(0,0,0,0.5)] sm:h-12 sm:flex-none sm:gap-2 sm:px-8 sm:text-[15.5px]"
               >
                 Get started free
                 <span className="transition-transform group-hover:translate-x-0.5">→</span>
               </a>
               <a
                 href="#how-it-works"
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#e3e3e3] bg-white px-7 text-[15.5px] font-semibold tracking-[-0.01em] text-black transition-colors hover:bg-[#f7f7f7] sm:w-auto"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#e3e3e3] bg-white px-4 text-[13.5px] font-semibold tracking-[-0.01em] text-black transition-colors hover:bg-[#f7f7f7] sm:h-12 sm:flex-none sm:gap-2 sm:px-7 sm:text-[15.5px]"
               >
-                <Play className="h-4 w-4 text-[#159fc5]" fill="currentColor" strokeWidth={0} />
+                <Play className="h-3.5 w-3.5 text-[#159fc5] sm:h-4 sm:w-4" fill="currentColor" strokeWidth={0} />
                 See how it works
               </a>
             </div>
 
-            <div className="odally-anim odally-anim-5 mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13.5px] font-medium tracking-[-0.01em] text-[#8a8a8a] lg:justify-start">
+            <div aria-hidden="true" className="invisible mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13.5px] font-medium tracking-[-0.01em] text-[#8a8a8a]">
               <span className="inline-flex items-center gap-1.5">
                 <CheckDot /> 60 free credits
               </span>
@@ -291,104 +254,10 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* RIGHT — live agent visual */}
-          <div className="relative z-10 mx-auto w-full max-w-[560px] lg:mx-0">
-            <div
-              data-hero-visual
-              className="relative overflow-hidden rounded-[20px] border border-[#1b1b1b] bg-[#0b0b0b] shadow-[0_50px_120px_-45px_rgba(2,72,105,0.6)]"
-            >
-              {/* window chrome */}
-              <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-                <span className="h-3 w-3 rounded-full bg-[#2e2e2e]" />
-                <span className="h-3 w-3 rounded-full bg-[#2e2e2e]" />
-                <span className="h-3 w-3 rounded-full bg-[#2e2e2e]" />
-                <span className="ml-3 truncate text-[12px] font-medium text-white/45">Google Meet · Client Presentation</span>
-                <span className="ml-auto flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-medium text-white/70 ring-1 ring-white/10">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#38c6ec]" /> 48:12
-                </span>
-              </div>
-
-              {/* stage */}
-              <div className="relative aspect-[16/11] w-full bg-black">
-                <video className="h-full w-full object-cover object-top" autoPlay muted loop playsInline poster={POSTER_URL}>
-                  <source src={VIDEO_URL} type="video/mp4" />
-                </video>
-
-                {/* presenting badge */}
-                <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-[11.5px] font-semibold text-white backdrop-blur">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#38c6ec]" /> Presenting
-                </span>
-
-                {/* participant tiles */}
-                <div className="absolute bottom-16 right-3 flex gap-2">
-                  <div className="relative h-14 w-20 overflow-hidden rounded-lg bg-[#13303a] ring-2 ring-[#38c6ec]">
-                    <div className="flex h-full w-full items-center justify-center text-[11px] font-bold text-[#8fe3fb]">Agent</div>
-                    <span className="absolute bottom-1 left-1 h-1.5 w-1.5 rounded-full bg-[#38c6ec]" />
-                  </div>
-                  <div className="h-14 w-20 overflow-hidden rounded-lg bg-gradient-to-br from-[#3a3a44] to-[#1f1f26]">
-                    <div className="flex h-full w-full items-center justify-center text-[11px] font-semibold text-white/60">You</div>
-                  </div>
-                </div>
-
-                {/* control bar */}
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-gradient-to-t from-black/85 to-transparent py-3.5">
-                  <ControlButton><Mic className="h-4 w-4" /></ControlButton>
-                  <ControlButton><VideoIcon className="h-4 w-4" /></ControlButton>
-                  <ControlButton active><MonitorUp className="h-4 w-4" /></ControlButton>
-                  <ControlButton danger><PhoneOff className="h-4 w-4" /></ControlButton>
-                </div>
-              </div>
-            </div>
-
-            {/* floating status chips (desktop) */}
-            <div
-              data-float
-              data-parallax
-              data-depth="1.1"
-              className="absolute -left-6 top-14 hidden items-center gap-2.5 rounded-2xl border border-[#ededed] bg-white/95 px-3.5 py-2.5 shadow-[0_18px_40px_-18px_rgba(2,72,105,0.4)] backdrop-blur lg:flex"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e9fbf0] text-[#15a54a]">
-                <Check className="h-4 w-4" strokeWidth={3} />
-              </span>
-              <span>
-                <span className="block text-[12.5px] font-semibold tracking-[-0.01em] text-black">Joined Google Meet</span>
-                <span className="block text-[11px] text-[#9a9a9a]">On time, automatically</span>
-              </span>
-            </div>
-
-            <div
-              data-float
-              data-parallax
-              data-depth="1.5"
-              className="absolute -right-7 top-1/3 hidden items-center gap-2.5 rounded-2xl border border-[#ededed] bg-white/95 px-3.5 py-2.5 shadow-[0_18px_40px_-18px_rgba(2,72,105,0.4)] backdrop-blur lg:flex"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ecfbff] text-[#159fc5]">
-                <Play className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} />
-              </span>
-              <span>
-                <span className="block text-[12.5px] font-semibold tracking-[-0.01em] text-black">Presenting now</span>
-                <span className="block text-[11px] text-[#9a9a9a]">Product Demo.mp4</span>
-              </span>
-            </div>
-
-            <div
-              data-float
-              data-parallax
-              data-depth="0.7"
-              className="absolute -bottom-5 left-6 hidden items-center gap-2.5 rounded-2xl border border-[#ededed] bg-white/95 px-3.5 py-2.5 shadow-[0_18px_40px_-18px_rgba(2,72,105,0.4)] backdrop-blur lg:flex"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f4f0ff] text-[#7c5cff]">
-                <Sparkles className="h-4 w-4" strokeWidth={2} />
-              </span>
-              <span>
-                <span className="block text-[12.5px] font-semibold tracking-[-0.01em] text-black">Summary ready</span>
-                <span className="block text-[11px] text-[#9a9a9a]">Recap &amp; follow-up drafted</span>
-              </span>
-            </div>
-          </div>
+          {/* cursor-responsive particle story */}
+          <HeroParticles />
         </section>
 
-        <ParticleStory />
         <LandingSections />
       </div>
       <ScrollReveals />
@@ -405,26 +274,125 @@ function CheckDot() {
   );
 }
 
-function ControlButton({
-  children,
-  active,
-  danger,
-}: {
-  children: ReactNode;
-  active?: boolean;
-  danger?: boolean;
-}) {
+// Words the particle cloud forms, in order: scattered → Schedule → Present → Done → Odally.
+const SHAPE_WORDS = ["Schedule", "Present", "Done", "Odally"];
+
+/**
+ * The particle story, re-cast as the hero centerpiece: one cloud of points morphs through
+ * a scatter and the words Schedule → Present → Done → Odally, on an auto-loop, reacting to
+ * the pointer. ~80% of the viewport, centered, dissolving into the page at the bottom.
+ * Reduced-motion / no-WebGL users get the formed wordmark.
+ */
+function HeroParticles() {
+  const root = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [supported, setSupported] = useState(true);
+
+  useGSAP(
+    () => {
+      const node = canvas.current;
+      const host = root.current;
+      if (!node || !host) return;
+
+      const count = window.innerWidth < 768 ? 7000 : 15000;
+      const font = getComputedStyle(document.body).fontFamily;
+      const shapes = [noise(count), ...SHAPE_WORDS.map((w) => word(count, w, font))];
+      const particles = createParticles(node, shapes);
+      if (!particles) {
+        setSupported(false);
+        return;
+      }
+
+      const last = shapes.length - 1;
+      const state: ParticleState = { stage: last, pointerX: 0, pointerY: 0, pointerOn: 0 };
+      particles.resize();
+      particles.draw(state, 0);
+      const observer = new ResizeObserver(() => {
+        particles.resize();
+        particles.draw(state, 0);
+      });
+      observer.observe(node);
+
+      const mm = gsap.matchMedia();
+
+      mm.add(MOTION_OK, () => {
+        state.stage = 0;
+
+        // Loop forward then back (yoyo), holding on each formed word.
+        const dwell = 0.95;
+        const morph = 1.2;
+        const tl = gsap.timeline({ repeat: -1, yoyo: true, defaults: { ease: "power1.inOut" } });
+        tl.to(state, { stage: 0, duration: dwell });
+        for (let i = 1; i <= last; i += 1) {
+          tl.to(state, { stage: i, duration: morph });
+          tl.to(state, { stage: i, duration: dwell });
+        }
+
+        const draw = (time: number) => particles.draw(state, time);
+        gsap.ticker.add(draw);
+
+        const visible = new IntersectionObserver(
+          ([entry]) => (entry.isIntersecting ? tl.play() : tl.pause()),
+          { threshold: 0 },
+        );
+        visible.observe(node);
+
+        const move = (event: PointerEvent) => {
+          const box = node.getBoundingClientRect();
+          gsap.to(state, {
+            pointerX: ((event.clientX - box.left) / box.width) * 2 - 1,
+            pointerY: 1 - ((event.clientY - box.top) / box.height) * 2,
+            pointerOn: 1,
+            duration: 0.3,
+            overwrite: "auto",
+          });
+        };
+        const leave = () => gsap.to(state, { pointerOn: 0, duration: 0.7, overwrite: "auto" });
+        host.addEventListener("pointermove", move);
+        host.addEventListener("pointerleave", leave);
+
+        return () => {
+          gsap.ticker.remove(draw);
+          visible.disconnect();
+          host.removeEventListener("pointermove", move);
+          host.removeEventListener("pointerleave", leave);
+          tl.kill();
+        };
+      });
+
+      return () => {
+        observer.disconnect();
+        particles.destroy();
+      };
+    },
+    { scope: root },
+  );
+
+  // The black stage fades edge-to-edge into the white page along its lower third.
+  const dissolve = "linear-gradient(to bottom, #000 0%, #000 84%, rgba(0,0,0,0) 100%)";
+
   return (
-    <span
-      className={`flex h-9 w-9 items-center justify-center rounded-full ${
-        danger
-          ? "bg-[#e5484d] text-white"
-          : active
-          ? "bg-[#38c6ec] text-black"
-          : "bg-white/10 text-white ring-1 ring-white/15"
-      }`}
-    >
-      {children}
-    </span>
+    <div ref={root} className="relative z-10 mx-auto mt-8 w-[90vw] max-w-[1120px] sm:mt-12 sm:w-[80vw]">
+      <div
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-t-[28px] bg-black sm:aspect-[16/9]"
+        style={{ WebkitMaskImage: dissolve, maskImage: dissolve }}
+      >
+        {/* ambient glow behind the cloud */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-[46%] h-[70%] w-[56%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-45 blur-3xl"
+          style={{ background: "radial-gradient(circle, rgba(56,198,236,0.3), transparent 70%)" }}
+        />
+        {/* particles */}
+        <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
+
+        {!supported && (
+          <div className="absolute inset-0 flex items-center justify-center px-8 text-center">
+            <p className="odally-serif text-[clamp(1.6rem,4vw,2.6rem)] italic text-[#38c6ec]">That&apos;s Odally.</p>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
+

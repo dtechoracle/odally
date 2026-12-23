@@ -133,3 +133,13 @@ export function wordmark(count: number, font: string) {
     ctx.fillText("Odally", W / 2, H / 2 - 10, 820);
   });
 }
+
+/** Any word, scattered into particles and auto-fitted to the canvas width. */
+export function word(count: number, text: string, font: string, size = 450) {
+  return fromCanvas(count, (ctx) => {
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `700 ${size}px ${font}`;
+    ctx.fillText(text, W / 2, H / 2 - 10, 896);
+  });
+}

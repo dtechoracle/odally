@@ -9,10 +9,8 @@ vec3 pose(vec3 p, float kind) {
     p.xz *= rot(uTime * .1);
     p += .1 * sin(uTime * .6 + aSeed.xyz * 40.);
   } else {
-    // Formed glyphs: a gentle 3D rock so they feel alive but stay readable.
-    p.xy *= rot(sin(uTime * .35) * .05);
-    p.xz *= rot(sin(uTime * .45 + .5) * .14);
-    p.z += .04 * sin(uTime * .9 + p.x * 2.5);
+    // Formed glyphs: stay upright and straight, with only a faint depth shimmer for life.
+    p.z += .035 * sin(uTime * .8 + p.x * 2.5);
   }
   return p;
 }
