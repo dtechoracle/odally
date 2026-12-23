@@ -1,0 +1,7 @@
+node_modules
+dist
+bot-profile
+.env
+.env.*
+*.png
+test-meet.js

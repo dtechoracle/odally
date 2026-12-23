@@ -50,9 +50,12 @@ async function runMeetingBot(options) {
     (0, index_1.updateJobStatus)(meetingId, "joining");
     (0, tts_1.prewarmFillers)().catch(() => { });
     console.log(`[Bot ${meetingId}] Launching browser...`);
+    const isProd = process.env.NODE_ENV === "production";
+    const chromeChannel = process.env.PLAYWRIGHT_CHANNEL ||
+        (process.platform !== "linux" || fs.existsSync("/opt/google/chrome/chrome") ? "chrome" : undefined);
     const contextOptions = {
-        headless: process.env.NODE_ENV === "production",
-        channel: "chrome",
+        headless: isProd,
+        ...(chromeChannel ? { channel: chromeChannel } : {}),
         args: [
             "--use-fake-ui-for-media-stream",
             "--use-fake-device-for-media-stream",
@@ -61,13 +64,15 @@ async function runMeetingBot(options) {
             "--disable-background-timer-throttling",
             "--disable-backgrounding-occluded-windows",
             "--disable-renderer-backgrounding",
+            ...(isProd ? ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"] : []),
         ],
         permissions: ["camera", "microphone"],
     };
     let context;
-    if (fs.existsSync("./bot-profile")) {
+    const profileDir = process.env.BOT_PROFILE_DIR || "./bot-profile";
+    if (fs.existsSync(profileDir)) {
         console.log(`[Bot ${meetingId}] Loading persistent Google Auth profile!`);
-        context = await playwright_extra_1.chromium.launchPersistentContext("./bot-profile", contextOptions);
+        context = await playwright_extra_1.chromium.launchPersistentContext(profileDir, contextOptions);
         await context.grantPermissions(["microphone", "camera"], { origin: "https://meet.google.com" }).catch(() => { });
     }
     else {

@@ -11,11 +11,16 @@ process.on("uncaughtException", (err) => {
   console.error("[Worker] Uncaught exception:", err);
 });
 
-const PORT = process.env.PORT || 8080;
+const PORT = Number(process.env.PORT || 8080);
 const WORKER_SECRET = process.env.WORKER_SECRET || "dev-secret-key";
 
 // Simple in-memory store to track running jobs
 const jobs = new Map<string, { status: string; error?: string }>();
+
+// Public healthcheck endpoint for Railway / Render / Fly.io
+app.get("/health", (_req, res) => {
+  res.json({ ok: true, service: "odally-playwright-worker", activeJobs: jobs.size });
+});
 
 // Auth middleware
 app.use((req, res, next) => {
@@ -70,6 +75,6 @@ export const updateJobStatus = (jobId: string, status: string) => {
   }
 };
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`🤖 Playwright Worker listening on port ${PORT}`);
 });

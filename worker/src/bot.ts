@@ -49,9 +49,13 @@ export async function runMeetingBot(options: BotOptions) {
 
   console.log(`[Bot ${meetingId}] Launching browser...`);
   
+  const isProd = process.env.NODE_ENV === "production";
+  const chromeChannel =
+    process.env.PLAYWRIGHT_CHANNEL ||
+    (process.platform !== "linux" || fs.existsSync("/opt/google/chrome/chrome") ? "chrome" : undefined);
   const contextOptions: any = {
-    headless: process.env.NODE_ENV === "production",
-    channel: "chrome",
+    headless: isProd,
+    ...(chromeChannel ? { channel: chromeChannel } : {}),
     args: [
       "--use-fake-ui-for-media-stream",
       "--use-fake-device-for-media-stream",
@@ -60,14 +64,16 @@ export async function runMeetingBot(options: BotOptions) {
       "--disable-background-timer-throttling",
       "--disable-backgrounding-occluded-windows",
       "--disable-renderer-backgrounding",
+      ...(isProd ? ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"] : []),
     ],
     permissions: ["camera", "microphone"],
   };
 
   let context;
-  if (fs.existsSync("./bot-profile")) {
+  const profileDir = process.env.BOT_PROFILE_DIR || "./bot-profile";
+  if (fs.existsSync(profileDir)) {
     console.log(`[Bot ${meetingId}] Loading persistent Google Auth profile!`);
-    context = await chromium.launchPersistentContext("./bot-profile", contextOptions);
+    context = await chromium.launchPersistentContext(profileDir, contextOptions);
     await context.grantPermissions(["microphone", "camera"], { origin: "https://meet.google.com" }).catch(() => {});
   } else {
     console.log(`[Bot ${meetingId}] No bot-profile found. Attempting to join anonymously.`);
