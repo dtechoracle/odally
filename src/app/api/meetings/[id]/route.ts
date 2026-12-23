@@ -18,6 +18,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       include: {
         video: {
           select: { title: true, durationFormatted: true }
+        },
+        executionLog: {
+          include: {
+            events: { orderBy: { timestamp: "asc" } }
+          }
         }
       }
     });
@@ -26,10 +31,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       return new NextResponse("Not Found", { status: 404 });
     }
 
-    // Since execution logs aren't fully migrated to DB yet, we just return the meeting
     return NextResponse.json({
       ...meeting,
-      videoTitle: meeting.video?.title || null
+      videoTitle: meeting.video?.title || null,
+      executionEvents: meeting.executionLog?.events ?? [],
     });
   } catch (error) {
     console.error("Error fetching meeting:", error);
